@@ -1,7 +1,5 @@
-import { tickerItems } from '../data/portfolioData';
-
-export default function Ticker() {
-  const repeatedItems = [...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems];
+export default function Ticker({ items = [] }) {
+  const repeatedItems = [...items, ...items, ...items, ...items];
 
   return (
     <div
@@ -19,7 +17,7 @@ export default function Ticker() {
         style={{ display: 'inline-flex', gap: '56px', paddingLeft: '56px' }}
       >
         {repeatedItems.map((item, idx) => (
-          <span key={idx} className={`st ${item.statusClass}`}>
+          <span key={`${item.id}-${idx}`} className={`st ${item.statusClass}`}>
             <i />
             {item.text}
           </span>

@@ -1,4 +1,4 @@
-export default function Experience() {
+export default function Experience({ experience }) {
   return (
     <div id="experience" className="s" style={{ paddingTop: 0 }}>
       <div
@@ -15,15 +15,15 @@ export default function Experience() {
             <div className="m" style={{ color: '#7A1530' }}>
               Experience
             </div>
-            <span className="st c">
+            <span className={`st ${experience.statusClass}`}>
               <i />
-              Completed
+              {experience.statusLabel}
             </span>
           </div>
           <h2 style={{ fontSize: '60px' }}>
-            QA Intern, <em>[Company]</em>
+            {experience.role}, <em>{experience.company}</em>
           </h2>
-          <div className="m">[Start – End]</div>
+          <div className="m">{experience.dates}</div>
         </div>
 
         <div
@@ -36,9 +36,9 @@ export default function Experience() {
             paddingTop: '34px',
           }}
         >
-          <p>— [What you tested]</p>
-          <p>— [Tools you used]</p>
-          <p>— [What you learned]</p>
+          {experience.highlights.map((item, idx) => (
+            <p key={idx}>— {item}</p>
+          ))}
           <a href="#experience" className="c" style={{ fontWeight: 600, marginTop: '8px' }}>
             View full experience →
           </a>

@@ -1,10 +1,16 @@
-import { featuredProject, secondaryProjects } from '../data/portfolioData';
-
 function ProjectCard({ project, thumbnailHeight }) {
   return (
     <div className="card">
-      <div className="pl" style={{ height: `${thumbnailHeight}px` }}>
-        Project thumbnail
+      <div className="pl" style={{ height: `${thumbnailHeight}px`, overflow: 'hidden' }}>
+        {project.thumbnailUrl ? (
+          <img
+            src={project.thumbnailUrl}
+            alt={project.thumbnailAlt || project.title}
+            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          />
+        ) : (
+          'Project thumbnail'
+        )}
       </div>
       <div
         style={{
@@ -30,7 +36,7 @@ function ProjectCard({ project, thumbnailHeight }) {
         <h3>{project.title}</h3>
         <p style={{ color: '#4A383C', fontSize: '15px' }}>{project.description}</p>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {project.tools.map((tool, idx) => (
+          {(project.tools || []).map((tool, idx) => (
             <span key={idx} className="chip">
               {tool}
             </span>
@@ -53,7 +59,11 @@ function ProjectCard({ project, thumbnailHeight }) {
   );
 }
 
-export default function Projects() {
+export default function Projects({ projects = [] }) {
+  const published = projects.filter((p) => p.published !== false);
+  const featured = published.find((p) => p.featured) || published[0];
+  const secondary = published.filter((p) => p.id !== featured?.id).slice(0, 2);
+
   return (
     <div id="projects" className="s" style={{ paddingTop: 0 }}>
       <div className="sh">
@@ -66,26 +76,28 @@ export default function Projects() {
         </a>
       </div>
 
-      <div
-        className="pj"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '7fr 5fr',
-          gap: '28px',
-          alignItems: 'start',
-        }}
-      >
-        <ProjectCard project={featuredProject} thumbnailHeight={430} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-          {secondaryProjects.map((project) => (
-            <ProjectCard
-              key={project.category}
-              project={project}
-              thumbnailHeight={110}
-            />
-          ))}
+      {featured && (
+        <div
+          className="pj"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '7fr 5fr',
+            gap: '28px',
+            alignItems: 'start',
+          }}
+        >
+          <ProjectCard project={featured} thumbnailHeight={430} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+            {secondary.map((project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                thumbnailHeight={110}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

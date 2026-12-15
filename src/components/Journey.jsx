@@ -1,5 +1,3 @@
-import { chapters } from '../data/portfolioData';
-
 const numberStyle = {
   fontFamily: "'Instrument Serif',serif",
   fontStyle: 'italic',
@@ -10,7 +8,9 @@ const numberStyle = {
     '1px 1px 0 #BBAE97,2px 2px 0 #BBAE97,3px 3px 0 #BBAE97,4px 4px 0 #BBAE97,5px 5px 0 #BBAE97',
 };
 
-export default function Journey() {
+export default function Journey({ timeline = [] }) {
+  const publishedChapters = timeline.filter((c) => c.published !== false);
+
   return (
     <div id="journey" className="s">
       <div className="sh">
@@ -26,9 +26,9 @@ export default function Journey() {
       </div>
 
       <div style={{ borderTop: '1px solid #1A0D10' }}>
-        {chapters.map((chapter) => (
+        {publishedChapters.map((chapter) => (
           <div
-            key={chapter.number}
+            key={chapter.id}
             style={{
               display: 'grid',
               gridTemplateColumns: '120px 1fr 300px',

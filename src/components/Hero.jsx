@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { navLinks } from '../data/portfolioData';
 
-export default function Hero() {
+export default function Hero({ settings, seo, education, resume }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -92,7 +92,7 @@ export default function Hero() {
             fontStyle: 'italic',
           }}
         >
-          S. M.
+          {settings.monogram}
         </div>
         <nav
           className="nv"
@@ -187,15 +187,15 @@ export default function Hero() {
         }}
       >
         <p className="m rise" style={{ color: '#F4B6A6', animationDelay: '.1s' }}>
-          Electronics &amp; Telecom &nbsp;→&nbsp; Data Science
+          {seo.heroEyebrow}
         </p>
         <h1
           className="rise"
           style={{ fontSize: '104px', lineHeight: 0.95, animationDelay: '.25s' }}
         >
-          Electronics Engineer transitioning into{' '}
+          {seo.heroTitlePrefix}{' '}
           <em className="x3" style={{ color: '#F4B6A6' }}>
-            Data Science
+            {seo.heroTitleHighlight}
           </em>
         </h1>
         <p
@@ -207,9 +207,7 @@ export default function Hero() {
             animationDelay: '.45s',
           }}
         >
-          I studied Electronics &amp; Telecommunication Engineering, worked in
-          software testing as a QA intern, and am now pursuing a Master&apos;s
-          in Data Science at Symbiosis.
+          {seo.heroSubtitle}
         </p>
         <div
           className="rise"
@@ -218,7 +216,12 @@ export default function Hero() {
           <a href="#projects" className="btn b1">
             View Projects
           </a>
-          <a href="#resume" className="btn b2">
+          <a
+            href={resume.activeUrl || '#resume'}
+            target={resume.activeUrl ? '_blank' : undefined}
+            rel={resume.activeUrl ? 'noreferrer' : undefined}
+            className="btn b2"
+          >
             Download Resume
           </a>
         </div>
@@ -258,9 +261,18 @@ export default function Hero() {
               justifyContent: 'center',
               color: '#E2C3BC',
               fontSize: '14px',
+              overflow: 'hidden',
             }}
           >
-            Your portrait
+            {settings.portraitUrl ? (
+              <img
+                src={settings.portraitUrl}
+                alt={settings.portraitAlt || settings.ownerName}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            ) : (
+              'Your portrait'
+            )}
           </div>
           <div
             className="g fb"
@@ -315,7 +327,7 @@ export default function Hero() {
               <i />
               Planned · a goal
             </span>
-            <span style={{ color: '#E2C3BC' }}>[Your first data science role]</span>
+            <span style={{ color: '#E2C3BC' }}>{education.goalStageLabel}</span>
           </div>
         </div>
       </div>

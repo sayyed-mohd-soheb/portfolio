@@ -1,4 +1,4 @@
-export default function Contact() {
+export default function Contact({ seo, settings }) {
   return (
     <div
       id="contact"
@@ -33,22 +33,30 @@ export default function Contact() {
           Final scene
         </div>
         <h2 style={{ fontSize: '132px', lineHeight: 0.92, maxWidth: '1000px' }}>
-          The next scene starts with a{' '}
+          {seo.contactHeadingPrefix}{' '}
           <em className="x3" style={{ color: '#F4B6A6' }}>
-            conversation.
+            {seo.contactHeadingHighlight}
           </em>
         </h2>
-        <p style={{ color: '#E2C3BC', maxWidth: '520px' }}>
-          Email, LinkedIn and GitHub. I&apos;ll reply as soon as I can.
-        </p>
+        <p style={{ color: '#E2C3BC', maxWidth: '520px' }}>{seo.contactSubtext}</p>
         <div style={{ display: 'flex', gap: '14px' }}>
-          <a href="#contact" className="btn b1">
+          <a href={settings.email || '#contact'} className="btn b1">
             Email me
           </a>
-          <a href="#contact" className="btn b2">
+          <a
+            href={settings.linkedin || '#contact'}
+            target={settings.linkedin?.startsWith('http') ? '_blank' : undefined}
+            rel="noreferrer"
+            className="btn b2"
+          >
             LinkedIn
           </a>
-          <a href="#contact" className="btn b2">
+          <a
+            href={settings.github || '#contact'}
+            target={settings.github?.startsWith('http') ? '_blank' : undefined}
+            rel="noreferrer"
+            className="btn b2"
+          >
             GitHub
           </a>
         </div>

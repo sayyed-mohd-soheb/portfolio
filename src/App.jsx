@@ -1,32 +1,14 @@
-import Hero from './components/Hero';
-import Ticker from './components/Ticker';
-import Journey from './components/Journey';
-import Projects from './components/Projects';
-import Skills from './components/Skills';
-import Experience from './components/Experience';
-import Education from './components/Education';
-import ResumeBanner from './components/ResumeBanner';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import PortfolioPage from './pages/PortfolioPage';
+import AdminPage from './pages/AdminPage';
 
 export default function App() {
   return (
-    <div className="r">
-      <a className="skip" href="#main">
-        Skip to main content
-      </a>
-      <Hero />
-      <main id="main">
-        <Ticker />
-        <Journey />
-        <Projects />
-        <Skills />
-        <Experience />
-        <Education />
-        <ResumeBanner />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<PortfolioPage />} />
+        <Route path="/admin" element={<AdminPage />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

@@ -1,4 +1,6 @@
-export default function Footer() {
+import { Link } from 'react-router-dom';
+
+export default function Footer({ settings }) {
   return (
     <footer
       className="ft"
@@ -20,9 +22,9 @@ export default function Footer() {
             color: '#1A0D10',
           }}
         >
-          S. M.
+          {settings.monogram}
         </div>
-        <p>Electronics Engineer transitioning into Data Science.</p>
+        <p>{settings.tagline}</p>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
         <a href="#journey">About</a>
@@ -32,10 +34,27 @@ export default function Footer() {
         <a href="#resume">Resume</a>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-        <a href="#contact">Email</a>
-        <a href="#contact">LinkedIn</a>
-        <a href="#contact">GitHub</a>
-        <p style={{ marginTop: '12px', fontSize: '13px' }}>© [Year] [Your name]</p>
+        <a href={settings.email || '#contact'}>Email</a>
+        <a
+          href={settings.linkedin || '#contact'}
+          target={settings.linkedin?.startsWith('http') ? '_blank' : undefined}
+          rel="noreferrer"
+        >
+          LinkedIn
+        </a>
+        <a
+          href={settings.github || '#contact'}
+          target={settings.github?.startsWith('http') ? '_blank' : undefined}
+          rel="noreferrer"
+        >
+          GitHub
+        </a>
+        <Link to="/admin" style={{ color: '#7A1530', fontWeight: 600 }}>
+          Admin Panel →
+        </Link>
+        <p style={{ marginTop: '12px', fontSize: '13px' }}>
+          © {settings.copyrightYear} {settings.ownerName}
+        </p>
       </div>
     </footer>
   );

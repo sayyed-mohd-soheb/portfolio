@@ -9,6 +9,10 @@ dist/
 .env.local
 .env.*.local
 
+# Local server uploads and JSON data
+server/uploads/
+server/data/
+
 # Logs
 npm-debug.log*
 yarn-debug.log*

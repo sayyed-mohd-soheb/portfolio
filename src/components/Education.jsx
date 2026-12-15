@@ -1,4 +1,4 @@
-export default function Education() {
+export default function Education({ education }) {
   return (
     <div id="education" className="s" style={{ paddingTop: 0 }}>
       <div
@@ -20,18 +20,18 @@ export default function Education() {
           <div className="m" style={{ color: '#7A1530' }}>
             Education
           </div>
-          <span className="st i">
-            <i />
-            In progress
-          </span>
-          <h3 style={{ fontSize: '44px' }}>Master&apos;s in Data Science</h3>
-          <p style={{ color: '#4A383C' }}>Symbiosis · [dates]</p>
-          <span className="st c" style={{ marginTop: '12px' }}>
-            <i />
-            Completed
-          </span>
-          <h3 style={{ fontSize: '44px' }}>B.E. Electronics &amp; Telecommunication</h3>
-          <p style={{ color: '#4A383C' }}>[University] · [dates]</p>
+          {education.entries.map((entry, idx) => (
+            <div key={entry.id} style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: idx > 0 ? '12px' : 0 }}>
+              <span className={`st ${entry.statusClass}`}>
+                <i />
+                {entry.statusLabel}
+              </span>
+              <h3 style={{ fontSize: '44px' }}>{entry.degree}</h3>
+              <p style={{ color: '#4A383C' }}>
+                {entry.institution} · {entry.dates}
+              </p>
+            </div>
+          ))}
         </div>
 
         <div
@@ -49,10 +49,8 @@ export default function Education() {
             <i />
             Planned
           </span>
-          <h3 style={{ fontSize: '44px' }}>[Career goal]</h3>
-          <p style={{ color: '#4A383C' }}>
-            Goals, not achievements. The directions I&apos;m working toward.
-          </p>
+          <h3 style={{ fontSize: '44px' }}>{education.goalTitle}</h3>
+          <p style={{ color: '#4A383C' }}>{education.goalDescription}</p>
         </div>
       </div>
     </div>

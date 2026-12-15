@@ -1,6 +1,4 @@
-import { skillColumns } from '../data/portfolioData';
-
-export default function Skills() {
+export default function Skills({ skills = [] }) {
   return (
     <div className="s" style={{ paddingTop: 0 }}>
       <div
@@ -27,9 +25,9 @@ export default function Skills() {
           borderBottom: '1px solid #BBAE97',
         }}
       >
-        {skillColumns.map((col, idx) => (
+        {skills.map((col, idx) => (
           <div
-            key={col.heading}
+            key={col.id || col.heading}
             style={{
               padding: '32px 24px',
               textAlign: 'center',
@@ -44,7 +42,7 @@ export default function Skills() {
             </div>
             {col.items.map((item, itemIdx) => (
               <div
-                key={itemIdx}
+                key={item.id || itemIdx}
                 style={{
                   fontFamily: "'Instrument Serif',serif",
                   fontSize: '30px',
