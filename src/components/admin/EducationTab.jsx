@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ThemedSelect from './ThemedSelect';
 
 const STATUS_MAP = {
   Completed: 'c',
@@ -160,15 +161,12 @@ export default function EducationTab({ education, onSaveEducation }) {
               <div style={{ display: 'flex', gap: '10px' }}>
                 <div style={{ width: '50%' }}>
                   <div className="lb">Status</div>
-                  <select
-                    className="in"
+                  <ThemedSelect
+                    ariaLabel="Education status"
                     value={entry.statusLabel}
-                    onChange={(e) => handleEntryChange(idx, 'statusLabel', e.target.value)}
-                  >
-                    <option>In progress</option>
-                    <option>Completed</option>
-                    <option>Planned</option>
-                  </select>
+                    options={['In progress', 'Completed', 'Planned']}
+                    onChange={(val) => handleEntryChange(idx, 'statusLabel', val)}
+                  />
                 </div>
                 <div style={{ width: '50%' }}>
                   <div className="lb">Logo URL (optional)</div>

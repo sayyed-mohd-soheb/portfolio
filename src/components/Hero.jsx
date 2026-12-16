@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { navLinks } from '../data/portfolioData';
-import BotLogo from './BotLogo';
+import Navbar from './Navbar';
 
 export default function Hero({ settings, seo, education, resume }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [bioExpanded, setBioExpanded] = useState(false);
 
   return (
@@ -16,6 +14,7 @@ export default function Hero({ settings, seo, education, resume }) {
         background: '#4A0E1C',
         color: '#F5EEE2',
         minHeight: '940px',
+        paddingTop: '96px',
         paddingBottom: '72px',
       }}
     >
@@ -76,99 +75,7 @@ export default function Hero({ settings, seo, education, resume }) {
         }}
       />
 
-      <div
-        className="tb"
-        style={{
-          position: 'relative',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          height: '96px',
-          padding: '0 72px',
-          borderBottom: '1px solid rgba(245,238,226,.28)',
-        }}
-      >
-        <BotLogo monogram={settings.monogram} />
-        <nav
-          className="nv"
-          aria-label="Primary"
-          style={{
-            display: 'flex',
-            gap: '34px',
-            alignItems: 'center',
-            fontSize: '15px',
-            color: '#E2C3BC',
-          }}
-        >
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              style={link.active ? { color: '#F5EEE2' } : undefined}
-            >
-              {link.label}
-            </a>
-          ))}
-          <a
-            href="#contact"
-            className="btn b1"
-            style={{ minHeight: '42px', padding: '0 22px' }}
-          >
-            Contact
-          </a>
-        </nav>
-        <button
-          type="button"
-          className="mb"
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((prev) => !prev)}
-          style={{
-            display: 'none',
-            width: '44px',
-            height: '44px',
-            borderRadius: '50%',
-            border: '1px solid rgba(245,238,226,.3)',
-            background: 'transparent',
-            color: '#F5EEE2',
-          }}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            aria-hidden="true"
-          >
-            <path d={menuOpen ? 'M6 6l12 12M18 6L6 18' : 'M4 8h16M4 16h16'} />
-          </svg>
-        </button>
-      </div>
-
-      {menuOpen && (
-        <nav className="mobile-drawer" aria-label="Mobile Primary">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              onClick={() => setMenuOpen(false)}
-              style={{ color: link.active ? '#F5EEE2' : '#E2C3BC', fontSize: '16px' }}
-            >
-              {link.label}
-            </a>
-          ))}
-          <a
-            href="#contact"
-            className="btn b1"
-            onClick={() => setMenuOpen(false)}
-            style={{ minHeight: '44px', alignSelf: 'flex-start' }}
-          >
-            Contact
-          </a>
-        </nav>
-      )}
+      <Navbar monogram={settings.monogram} />
 
       <div
         className="hc"
@@ -186,10 +93,17 @@ export default function Hero({ settings, seo, education, resume }) {
         </p>
         <h1
           className="rise"
-          style={{ fontSize: 'clamp(42px, 5vw, 68px)', lineHeight: 1.02, animationDelay: '.25s' }}
+          style={{ fontSize: 'clamp(34px, 3.8vw, 54px)', lineHeight: 1.08, animationDelay: '.25s' }}
         >
-          {seo.heroTitlePrefix}{' '}
-          <em className="x3" style={{ color: '#F4B6A6' }}>
+          {(seo.heroTitlePrefix || '')
+            .split(/\s*\|\s*|\n/)
+            .filter(Boolean)
+            .map((line, idx) => (
+              <span key={idx} style={{ display: 'block' }}>
+                {line}
+              </span>
+            ))}
+          <em className="x3" style={{ color: '#F4B6A6', display: 'block' }}>
             {seo.heroTitleHighlight}
           </em>
         </h1>

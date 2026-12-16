@@ -1,10 +1,9 @@
 export const navLinks = [
-  { label: 'Home', href: '#top', active: true },
-  { label: 'About', href: '#journey' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Education', href: '#education' },
-  { label: 'Resume', href: '#resume' },
+  { label: 'Home', href: '/', active: true },
+  { label: 'About', href: '/about' },
+  { label: 'Experience', href: '/#experience' },
+  { label: 'Projects', href: '/#projects' },
+  { label: 'Education', href: '/#education' },
 ];
 
 export const tickerItems = [

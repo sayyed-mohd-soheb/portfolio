@@ -81,7 +81,8 @@ export default function DashboardTab({ portfolio, onNavigate }) {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '24px' }}>
-        <div className="cd">
+        <div className="cd" style={{ position: 'relative', overflow: 'hidden' }}>
+          <div style={{ filter: 'grayscale(0.75) opacity(0.55)', pointerEvents: 'none', userSelect: 'none' }} aria-hidden="true">
           <div style={{ padding: '18px 16px 8px' }}>
             <h2>Content health</h2>
           </div>
@@ -154,6 +155,45 @@ export default function DashboardTab({ portfolio, onNavigate }) {
             >
               Open
             </button>
+          </div>
+          </div>
+
+          <div
+            role="status"
+            aria-label="Content health upcoming"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'rgba(115, 110, 106, 0.3)',
+              WebkitBackdropFilter: 'blur(3px)',
+              backdropFilter: 'blur(3px)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '20px',
+            }}
+          >
+            <div
+              style={{
+                background: '#1A0D10',
+                color: '#F5EEE2',
+                border: '1px solid rgba(244, 182, 166, 0.4)',
+                borderRadius: '12px',
+                padding: '16px 28px',
+                textAlign: 'center',
+                boxShadow: '0 16px 32px rgba(26, 13, 16, 0.25)',
+              }}
+            >
+              <span className="mo" style={{ color: '#F4B6A6' }}>
+                Live Entries
+              </span>
+              <div style={{ fontFamily: "'Instrument Serif',serif", fontSize: '30px', lineHeight: 1.1, marginTop: '4px' }}>
+                Upcoming
+              </div>
+              <p style={{ color: '#E2C3BC', fontSize: '12px', marginTop: '4px' }}>
+                Live entries monitor will be added here soon.
+              </p>
+            </div>
           </div>
         </div>
 

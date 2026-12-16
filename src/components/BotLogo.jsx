@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import BrandMark from './BrandMark';
 
 export default function BotLogo({ monogram = 'S. M.' }) {
   const containerRef = useRef(null);
@@ -169,16 +170,7 @@ export default function BotLogo({ monogram = 'S. M.' }) {
         </svg>
       </div>
 
-      <span
-        style={{
-          fontFamily: "'Instrument Serif',serif",
-          fontSize: '30px',
-          fontStyle: 'italic',
-          lineHeight: 1,
-        }}
-      >
-        {monogram}
-      </span>
+      <BrandMark variant="light" />
     </a>
   );
 }

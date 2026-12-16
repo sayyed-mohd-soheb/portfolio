@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import multer from 'multer';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -16,6 +17,9 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const SESSION_COOKIE = 'admin_session';
+const TOKEN_SECRET =
+  process.env.ADMIN_TOKEN_SECRET || crypto.randomBytes(32).toString('hex');
 
 const uploadsDir = path.join(__dirname, 'uploads');
 const dataDir = path.join(__dirname, 'data');
@@ -24,9 +28,69 @@ const jsonPath = path.join(dataDir, 'portfolio.json');
 fs.mkdirSync(uploadsDir, { recursive: true });
 fs.mkdirSync(dataDir, { recursive: true });
 
-app.use(cors());
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '5mb' }));
 app.use('/uploads', express.static(uploadsDir));
+
+// Simple in-memory rate limiter for /api/admin/login (max 5 failed attempts / 15 min)
+const loginAttempts = new Map();
+const MAX_ATTEMPTS = 5;
+const LOCK_WINDOW_MS = 15 * 60 * 1000;
+
+function parseCookies(req) {
+  const header = req.headers.cookie || '';
+  const out = {};
+  header.split(';').forEach((part) => {
+    const idx = part.indexOf('=');
+    if (idx > 0) {
+      const k = part.slice(0, idx).trim();
+      const v = decodeURIComponent(part.slice(idx + 1).trim());
+      out[k] = v;
+    }
+  });
+  return out;
+}
+
+function signSessionToken(payloadObj) {
+  const payload = Buffer.from(JSON.stringify(payloadObj)).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', TOKEN_SECRET)
+    .update(payload)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifySessionToken(token) {
+  if (!token || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  const expectedSig = crypto
+    .createHmac('sha256', TOKEN_SECRET)
+    .update(payload)
+    .digest('base64url');
+
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf-8'));
+    if (!parsed.exp || Date.now() > parsed.exp) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function requireAdminAuth(req, res, next) {
+  const cookies = parseCookies(req);
+  const session = verifySessionToken(cookies[SESSION_COOKIE]);
+  if (!session || session.role !== 'admin') {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  req.adminSession = session;
+  next();
+}
 
 let useMongo = false;
 
@@ -93,6 +157,66 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, storage: useMongo ? 'mongodb' : 'json' });
 });
 
+app.post('/api/admin/login', (req, res) => {
+  const expectedCode = process.env.ADMIN_SECRET_CODE;
+  if (!expectedCode) {
+    return res.status(500).json({ error: 'Admin secret code is not configured on server' });
+  }
+
+  const clientIp = req.ip || 'local';
+  const now = Date.now();
+  const record = loginAttempts.get(clientIp);
+  if (record && record.count >= MAX_ATTEMPTS && now < record.resetAt) {
+    const minsLeft = Math.ceil((record.resetAt - now) / 60000);
+    return res.status(429).json({
+      error: `Too many failed attempts. Try again in ${minsLeft} minute(s).`,
+    });
+  }
+
+  const submitted = String(req.body?.code || '');
+  const subBuf = Buffer.from(submitted);
+  const expBuf = Buffer.from(expectedCode);
+  const isMatch =
+    subBuf.length === expBuf.length && crypto.timingSafeEqual(subBuf, expBuf);
+
+  if (!isMatch) {
+    const nextCount = record && now < record.resetAt ? record.count + 1 : 1;
+    loginAttempts.set(clientIp, {
+      count: nextCount,
+      resetAt: record && now < record.resetAt ? record.resetAt : now + LOCK_WINDOW_MS,
+    });
+    return res.status(401).json({ error: 'Invalid secret code' });
+  }
+
+  loginAttempts.delete(clientIp);
+  const token = signSessionToken({
+    role: 'admin',
+    exp: now + 12 * 60 * 60 * 1000,
+  });
+
+  res.cookie(SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: 'strict',
+    path: '/',
+    maxAge: 12 * 60 * 60 * 1000,
+  });
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/session', (req, res) => {
+  const cookies = parseCookies(req);
+  const session = verifySessionToken(cookies[SESSION_COOKIE]);
+  if (!session || session.role !== 'admin') {
+    return res.status(401).json({ authenticated: false });
+  }
+  res.json({ authenticated: true });
+});
+
+app.post('/api/admin/logout', (_req, res) => {
+  res.clearCookie(SESSION_COOKIE, { path: '/' });
+  res.json({ ok: true });
+});
+
 app.get('/api/portfolio', async (_req, res) => {
   try {
     const data = await readPortfolio();
@@ -102,7 +226,7 @@ app.get('/api/portfolio', async (_req, res) => {
   }
 });
 
-app.put('/api/portfolio', async (req, res) => {
+app.put('/api/portfolio', requireAdminAuth, async (req, res) => {
   try {
     const updated = await writePortfolio(req.body);
     res.json(updated);
@@ -111,7 +235,7 @@ app.put('/api/portfolio', async (req, res) => {
   }
 });
 
-app.post('/api/portfolio/reset', async (_req, res) => {
+app.post('/api/portfolio/reset', requireAdminAuth, async (_req, res) => {
   try {
     const reset = await writePortfolio(defaultPortfolio);
     res.json(reset);
@@ -120,7 +244,7 @@ app.post('/api/portfolio/reset', async (_req, res) => {
   }
 });
 
-app.post('/api/upload', upload.single('file'), async (req, res) => {
+app.post('/api/upload', requireAdminAuth, upload.single('file'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
@@ -139,6 +263,22 @@ app.post('/api/upload', upload.single('file'), async (req, res) => {
         year: 'numeric',
       }),
     });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/upload/:storedName', requireAdminAuth, (req, res) => {
+  try {
+    const safeFile = path.basename(req.params.storedName || '');
+    if (!safeFile) {
+      return res.status(400).json({ error: 'Invalid filename' });
+    }
+    const targetPath = path.join(uploadsDir, safeFile);
+    if (fs.existsSync(targetPath)) {
+      fs.unlinkSync(targetPath);
+    }
+    res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

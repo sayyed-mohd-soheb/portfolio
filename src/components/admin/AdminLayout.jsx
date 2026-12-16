@@ -16,10 +16,9 @@ export const ADMIN_TABS = [
 export default function AdminLayout({
   activeTab,
   onSelectTab,
-  searchQuery,
-  onSearchChange,
   storageMode,
   monogram = 'S. M.',
+  onLogout,
   children,
 }) {
   return (
@@ -72,29 +71,7 @@ export default function AdminLayout({
       </nav>
 
       <div className="mn">
-        <div className="top">
-          <div className="in" style={{ width: '340px', color: '#6A565A' }}>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" />
-            </svg>
-            <input
-              type="search"
-              placeholder="Search content"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-            />
-          </div>
-
+        <div className="top" style={{ justifyContent: 'flex-end' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <span className="mo">
               {storageMode === 'mongodb' ? 'MongoDB connected' : 'Local JSON DB'}
@@ -115,6 +92,11 @@ export default function AdminLayout({
               </svg>
               View site
             </Link>
+            {onLogout && (
+              <button type="button" className="bt bd" onClick={onLogout}>
+                Logout
+              </button>
+            )}
             <span
               style={{
                 width: '36px',

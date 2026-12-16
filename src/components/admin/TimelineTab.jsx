@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import ThemedSelect from './ThemedSelect';
 
 const CATEGORIES = ['All', 'Work', 'Education', 'Project', 'Goal'];
 const STATUS_MAP = {
@@ -322,34 +323,27 @@ export default function TimelineTab({ timeline, onSaveTimeline, onUploadFile }) 
             <div style={{ display: 'flex', gap: '12px' }}>
               <div style={{ width: '50%' }}>
                 <div className="lb">Category</div>
-                <select
-                  className="in"
+                <ThemedSelect
+                  ariaLabel="Category"
                   value={draft.category}
-                  onChange={(e) => {
-                    setDraft({ ...draft, category: e.target.value });
+                  options={['Work', 'Education', 'Project', 'Goal']}
+                  onChange={(val) => {
+                    setDraft({ ...draft, category: val });
                     setDirty(true);
                   }}
-                >
-                  <option>Work</option>
-                  <option>Education</option>
-                  <option>Project</option>
-                  <option>Goal</option>
-                </select>
+                />
               </div>
               <div style={{ width: '50%' }}>
                 <div className="lb">Status</div>
-                <select
-                  className="in"
+                <ThemedSelect
+                  ariaLabel="Status"
                   value={draft.statusLabel}
-                  onChange={(e) => {
-                    setDraft({ ...draft, statusLabel: e.target.value });
+                  options={['Completed', 'In progress', 'Planned']}
+                  onChange={(val) => {
+                    setDraft({ ...draft, statusLabel: val });
                     setDirty(true);
                   }}
-                >
-                  <option>Completed</option>
-                  <option>In progress</option>
-                  <option>Planned</option>
-                </select>
+                />
               </div>
             </div>
 

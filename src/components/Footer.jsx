@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import BrandMark from './BrandMark';
 
 export default function Footer({ settings }) {
   const currentYear = new Date().getFullYear();
@@ -32,17 +33,9 @@ export default function Footer({ settings }) {
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div
-            style={{
-              fontFamily: "'Instrument Serif',serif",
-              fontStyle: 'italic',
-              fontSize: '34px',
-              color: '#1A0D10',
-              lineHeight: 1,
-            }}
-          >
-            {settings.monogram}
-          </div>
+          <Link to="/" aria-label="Home" style={{ width: 'fit-content' }}>
+            <BrandMark variant="dark" />
+          </Link>
           <p style={{ maxWidth: '380px', color: '#4A383C', lineHeight: 1.6 }}>
             {settings.tagline}
           </p>
@@ -52,11 +45,11 @@ export default function Footer({ settings }) {
           <div className="m" style={{ color: '#7A1530', marginBottom: '4px' }}>
             Navigation
           </div>
-          <a href="#journey" className="ft-link">About</a>
-          <a href="#experience" className="ft-link">Experience</a>
-          <a href="#projects" className="ft-link">Projects</a>
-          <a href="#education" className="ft-link">Education</a>
-          <a href="#resume" className="ft-link">Resume</a>
+          <Link to="/about" className="ft-link">About</Link>
+          <a href="/#experience" className="ft-link">Experience</a>
+          <a href="/#projects" className="ft-link">Projects</a>
+          <a href="/#education" className="ft-link">Education</a>
+          <Link to="/contact" className="ft-link">Contact Us</Link>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -92,6 +85,28 @@ export default function Footer({ settings }) {
             </svg>
             GitHub
           </a>
+          <a
+            href={settings.instagram || 'https://www.instagram.com/sayyedshoaib0786'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ft-link"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
+            </svg>
+            {settings.instagramHandle || '@sayyedshoaib0786'}
+          </a>
+          <a
+            href={`tel:+91${(settings.phone || '9892490365').replace(/\D/g, '')}`}
+            className="ft-link"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+            </svg>
+            {settings.phone || '9892490365'}
+          </a>
           <Link to="/admin" className="ft-link" style={{ color: '#7A1530', fontWeight: 600 }}>
             Admin Panel →
           </Link>
@@ -113,7 +128,6 @@ export default function Footer({ settings }) {
         <span>
           © {displayYear} {displayName}. All rights reserved.
         </span>
-        <span className="m">Built with MERN</span>
       </div>
     </footer>
   );

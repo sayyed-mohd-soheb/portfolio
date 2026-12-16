@@ -377,6 +377,61 @@ select.in {
   font-size: 14px;
 }
 
+.ts-btn {
+  cursor: pointer;
+  justify-content: space-between;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ts-btn:hover {
+  border-color: #7A1530;
+}
+
+.ts-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #FBF8F2;
+  border: 1px solid #DCD1BE;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 18px 36px -10px rgba(26, 13, 16, 0.22);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ts-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: #1A0D10;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.ts-opt:hover {
+  background: #F6E9E4;
+  color: #7A1530;
+}
+
+.ts-opt.selected {
+  background: #7A1530;
+  color: #F5EEE2;
+  font-weight: 600;
+}
+
 @media (max-width: 1100px) {
   .ad {
     flex-direction: column;

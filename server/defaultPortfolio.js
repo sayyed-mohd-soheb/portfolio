@@ -3,9 +3,12 @@ export const defaultPortfolio = {
     monogram: 'S. M.',
     ownerName: 'Sayyed Mohd Soheb',
     tagline: "Electronics Engineer | Master's Student in Data Science | Aspiring Data Scientist.",
-    email: 'mailto:hello@example.com',
+    email: 'mailto:sayyedsoheb145@gmail.com',
     linkedin: 'https://linkedin.com',
     github: 'https://github.com/sayyed-mohd-soheb',
+    instagram: 'https://www.instagram.com/sayyedshoaib0786',
+    instagramHandle: '@sayyedshoaib0786',
+    phone: '9892490365',
     copyrightYear: String(new Date().getFullYear()),
     portraitUrl: '',
     portraitAlt: 'Portrait of Sayyed Mohd Soheb',
@@ -15,7 +18,7 @@ export const defaultPortfolio = {
     metaDescription:
       "Portfolio of [Your name]: Electronics & Telecommunication engineer, former QA intern, now pursuing a Master's in Data Science at Symbiosis.",
     heroEyebrow: 'Electronics & Telecom → Data Science',
-    heroTitlePrefix: "Electronics Engineer | Master's Student in Data Science |",
+    heroTitlePrefix: "Electronics Engineer\nMaster's Student in Data Science",
     heroTitleHighlight: 'Aspiring Data Scientist',
     heroSubtitle:
       "I hold a Bachelor's degree in Electronics & Telecommunication Engineering and have gained hands-on experience in the software industry as a QA Intern, working across manual testing, automation testing, and software quality assurance.\n\nDuring my professional journey, I also took on additional responsibilities as a QA Lead, coordinating testing activities, guiding team members, reviewing project quality, and contributing to project delivery. I also participated in technical interviews, evaluating candidates on their technical knowledge and problem-solving abilities.\n\nCurrently, I am pursuing a Master's in Data Science at Symbiosis, transitioning my engineering and software industry experience towards the fields of Data Science, Machine Learning, and Artificial Intelligence.\n\nI am focused on developing strong analytical and technical skills, working on practical projects, and building a career where I can combine engineering fundamentals, software experience, and data-driven problem-solving.",

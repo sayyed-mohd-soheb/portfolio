@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import '../styles/admin.css';
 import AdminLayout from '../components/admin/AdminLayout';
 import DashboardTab from '../components/admin/DashboardTab';
@@ -14,19 +15,23 @@ import SettingsTab from '../components/admin/SettingsTab';
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [searchQuery, setSearchQuery] = useState('');
   const [portfolio, setPortfolio] = useState(null);
   const [storageMode, setStorageMode] = useState('json');
   const [toast, setToast] = useState('');
+
+  const [authStatus, setAuthStatus] = useState('checking'); // 'checking' | 'unauthenticated' | 'authenticated'
+  const [secretCode, setSecretCode] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [submittingAuth, setSubmittingAuth] = useState(false);
 
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(''), 2800);
   };
 
-  useEffect(() => {
+  const loadAdminData = () => {
     Promise.all([
-      fetch('/api/portfolio').then((r) => r.json()),
+      fetch('/api/portfolio', { credentials: 'include' }).then((r) => r.json()),
       fetch('/api/health').then((r) => r.json()).catch(() => ({ storage: 'json' })),
     ])
       .then(([data, health]) => {
@@ -36,7 +41,57 @@ export default function AdminPage() {
       .catch(() => {
         showToast('Could not connect to backend server on port 5000');
       });
+  };
+
+  useEffect(() => {
+    fetch('/api/admin/session', { credentials: 'include' })
+      .then((res) => {
+        if (res.ok) {
+          setAuthStatus('authenticated');
+          loadAdminData();
+        } else {
+          setAuthStatus('unauthenticated');
+        }
+      })
+      .catch(() => {
+        setAuthStatus('unauthenticated');
+      });
   }, []);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    setSubmittingAuth(true);
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ code: secretCode }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setAuthError(data.error || 'Authentication failed');
+        return;
+      }
+      setSecretCode('');
+      setAuthStatus('authenticated');
+      loadAdminData();
+    } catch {
+      setAuthError('Unable to reach server. Make sure backend is running.');
+    } finally {
+      setSubmittingAuth(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch('/api/admin/logout', {
+      method: 'POST',
+      credentials: 'include',
+    }).catch(() => {});
+    setPortfolio(null);
+    setAuthStatus('unauthenticated');
+  };
 
   const persistPortfolio = async (nextData, action, target) => {
     const withActivity = action
@@ -62,8 +117,14 @@ export default function AdminPage() {
       const res = await fetch('/api/portfolio', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify(withActivity),
       });
+      if (res.status === 401) {
+        setAuthStatus('unauthenticated');
+        showToast('Session expired. Please sign in again.');
+        return;
+      }
       if (!res.ok) throw new Error('Save failed');
       const saved = await res.json();
       setPortfolio(saved);
@@ -78,8 +139,14 @@ export default function AdminPage() {
     formData.append('file', file);
     const res = await fetch('/api/upload', {
       method: 'POST',
+      credentials: 'include',
       body: formData,
     });
+    if (res.status === 401) {
+      setAuthStatus('unauthenticated');
+      showToast('Session expired. Please sign in again.');
+      return null;
+    }
     if (!res.ok) {
       showToast('Upload failed');
       return null;
@@ -88,13 +155,111 @@ export default function AdminPage() {
   };
 
   const handleResetAll = async () => {
-    const res = await fetch('/api/portfolio/reset', { method: 'POST' });
+    const res = await fetch('/api/portfolio/reset', {
+      method: 'POST',
+      credentials: 'include',
+    });
+    if (res.status === 401) {
+      setAuthStatus('unauthenticated');
+      return;
+    }
     if (res.ok) {
       const data = await res.json();
       setPortfolio(data);
       showToast('Reset to sample data');
     }
   };
+
+  if (authStatus === 'checking') {
+    return (
+      <div className="ad" style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <p className="mo">Verifying admin session...</p>
+      </div>
+    );
+  }
+
+  if (authStatus === 'unauthenticated') {
+    return (
+      <div
+        className="ad"
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: '#4A0E1C',
+          padding: '24px',
+        }}
+      >
+        <form
+          onSubmit={handleLogin}
+          className="cd"
+          style={{
+            width: '100%',
+            maxWidth: '400px',
+            padding: '32px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '18px',
+            boxShadow: '0 30px 60px rgba(0, 0, 0, 0.45)',
+          }}
+        >
+          <div>
+            <div className="mo" style={{ color: '#7A1530' }}>
+              Protected Workspace
+            </div>
+            <h1 style={{ fontSize: '36px', marginTop: '6px' }}>Admin Access</h1>
+          </div>
+
+          {authError && (
+            <div
+              role="alert"
+              style={{
+                padding: '10px 12px',
+                borderRadius: '8px',
+                background: '#FDECEC',
+                color: '#B3261E',
+                fontSize: '13px',
+                fontWeight: 600,
+              }}
+            >
+              {authError}
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="admin-secret-code" className="lb" style={{ display: 'block' }}>
+              Put secret code
+            </label>
+            <input
+              id="admin-secret-code"
+              type="password"
+              autoComplete="off"
+              required
+              placeholder="••••"
+              className="in"
+              value={secretCode}
+              onChange={(e) => setSecretCode(e.target.value)}
+            />
+          </div>
+
+          <button type="submit" className="bt bp" disabled={submittingAuth}>
+            {submittingAuth ? 'Verifying...' : 'Unlock Admin Panel'}
+          </button>
+
+          <Link
+            to="/"
+            style={{
+              textAlign: 'center',
+              fontSize: '13px',
+              color: '#6A565A',
+              fontWeight: 600,
+            }}
+          >
+            ← Back to Portfolio
+          </Link>
+        </form>
+      </div>
+    );
+  }
 
   if (!portfolio) {
     return (
@@ -109,10 +274,9 @@ export default function AdminPage() {
       <AdminLayout
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
         storageMode={storageMode}
         monogram={portfolio.settings?.monogram || 'S. M.'}
+        onLogout={handleLogout}
       >
         {activeTab === 'dashboard' && (
           <DashboardTab portfolio={portfolio} onNavigate={setActiveTab} />

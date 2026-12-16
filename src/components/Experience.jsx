@@ -87,10 +87,6 @@ export default function Experience({ experience, educationEntries }) {
               Career <em>Timeline</em>
             </h2>
           </div>
-          <span className={`st ${experience.statusClass || 'c'}`}>
-            <i />
-            {experience.statusLabel || 'Completed'}
-          </span>
         </div>
 
         {/* LinkedIn-style Vertical Experience Timeline */}
@@ -105,28 +101,43 @@ export default function Experience({ experience, educationEntries }) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <div
-              style={{
-                width: '52px',
-                height: '52px',
-                borderRadius: '10px',
-                background: '#4A0E1C',
-                color: '#F4B6A6',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontFamily: "'Instrument Serif',serif",
-                fontStyle: 'italic',
-                fontSize: '24px',
-                flex: 'none',
-              }}
-            >
-              {organization
-                .split(' ')
-                .slice(0, 2)
-                .map((w) => w[0])
-                .join('')}
-            </div>
+            {experience.logoUrl ? (
+              <img
+                src={experience.logoUrl}
+                alt={`${organization} logo`}
+                style={{
+                  width: '52px',
+                  height: '52px',
+                  borderRadius: '10px',
+                  objectFit: 'cover',
+                  border: '1px solid #DCD1BE',
+                  flex: 'none',
+                }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: '52px',
+                  height: '52px',
+                  borderRadius: '10px',
+                  background: '#4A0E1C',
+                  color: '#F4B6A6',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontFamily: "'Instrument Serif',serif",
+                  fontStyle: 'italic',
+                  fontSize: '24px',
+                  flex: 'none',
+                }}
+              >
+                {organization
+                  .split(' ')
+                  .slice(0, 2)
+                  .map((w) => w[0])
+                  .join('')}
+              </div>
+            )}
             <div>
               <h3 style={{ fontSize: '30px', color: '#1A0D10' }}>{organization}</h3>
               <div className="m" style={{ marginTop: '4px' }}>
@@ -222,6 +233,7 @@ export default function Experience({ experience, educationEntries }) {
 
         {/* Chronological Education Vertical Timeline */}
         <div
+          id="education"
           className="card"
           style={{
             padding: '32px',

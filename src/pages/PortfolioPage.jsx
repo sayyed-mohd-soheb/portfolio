@@ -6,8 +6,6 @@ import Journey from '../components/Journey';
 import Projects from '../components/Projects';
 import Skills from '../components/Skills';
 import Experience from '../components/Experience';
-import Education from '../components/Education';
-import ResumeBanner from '../components/ResumeBanner';
 import Contact from '../components/Contact';
 import Footer from '../components/Footer';
 
@@ -50,8 +48,6 @@ export default function PortfolioPage() {
           experience={portfolio.experience}
           educationEntries={portfolio.education?.entries}
         />
-        <Education education={portfolio.education} />
-        <ResumeBanner resume={portfolio.resume} />
         <Contact seo={portfolio.seo} settings={portfolio.settings} />
       </main>
       <Footer settings={portfolio.settings} />

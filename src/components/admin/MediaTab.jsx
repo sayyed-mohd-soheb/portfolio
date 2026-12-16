@@ -21,6 +21,7 @@ export default function MediaTab({
           id: `med-${Date.now()}`,
           url: uploaded.url,
           filename: uploaded.filename,
+          storedName: uploaded.storedName,
           size: uploaded.size,
           uploadedAt: uploaded.uploadedAt,
         };
@@ -47,6 +48,7 @@ export default function MediaTab({
           id: `med-${Date.now()}`,
           url: uploaded.url,
           filename: uploaded.filename,
+          storedName: uploaded.storedName,
           size: uploaded.size,
           uploadedAt: uploaded.uploadedAt,
         };
@@ -64,6 +66,27 @@ export default function MediaTab({
 
   const handleSetPortrait = (url) => {
     onSaveMediaAndSettings(media, { ...settings, portraitUrl: url }, 'Updated', 'Hero portrait');
+  };
+
+  const handleRemovePortrait = () => {
+    if (!window.confirm('Remove the active Hero Portrait?')) return;
+    onSaveMediaAndSettings(media, { ...settings, portraitUrl: '' }, 'Removed', 'Hero portrait');
+  };
+
+  const handleDeleteMedia = async (item) => {
+    if (!window.confirm(`Delete "${item.filename}" permanently?`)) return;
+    const storedName =
+      item.storedName || (item.url?.startsWith('/uploads/') ? item.url.replace('/uploads/', '') : '');
+    if (storedName) {
+      await fetch(`/api/upload/${encodeURIComponent(storedName)}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      }).catch(() => {});
+    }
+    const nextMedia = media.filter((m) => m.id !== item.id);
+    const nextSettings =
+      settings.portraitUrl === item.url ? { ...settings, portraitUrl: '' } : settings;
+    onSaveMediaAndSettings(nextMedia, nextSettings, 'Deleted', item.filename);
   };
 
   return (
@@ -130,15 +153,26 @@ export default function MediaTab({
             style={{ display: 'none' }}
             onChange={handlePortraitUpload}
           />
-          <button
-            type="button"
-            className="bt"
-            style={{ width: 'max-content' }}
-            onClick={() => portraitInputRef.current?.click()}
-            disabled={uploading}
-          >
-            {uploading ? 'Uploading...' : 'Upload portrait photo'}
-          </button>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="bt"
+              style={{ width: 'max-content' }}
+              onClick={() => portraitInputRef.current?.click()}
+              disabled={uploading}
+            >
+              {uploading ? 'Uploading...' : 'Upload portrait photo'}
+            </button>
+            {settings.portraitUrl && (
+              <button
+                type="button"
+                className="bt bd"
+                onClick={handleRemovePortrait}
+              >
+                Remove portrait
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -160,14 +194,28 @@ export default function MediaTab({
                 <div style={{ fontSize: '12px', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {item.filename}
                 </div>
-                <button
-                  type="button"
-                  className="bt"
-                  style={{ height: '30px', fontSize: '12px' }}
-                  onClick={() => handleSetPortrait(item.url)}
-                >
-                  Use as portrait
-                </button>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <button
+                    type="button"
+                    className="bt"
+                    style={{ height: '30px', fontSize: '12px', flex: 1, padding: '0 8px' }}
+                    onClick={() => handleSetPortrait(item.url)}
+                  >
+                    Use as portrait
+                  </button>
+                  <button
+                    type="button"
+                    className="ib"
+                    title="Delete photo"
+                    aria-label={`Delete ${item.filename}`}
+                    style={{ width: '30px', height: '30px', color: '#B3261E' }}
+                    onClick={() => handleDeleteMedia(item)}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                    </svg>
+                  </button>
+                </div>
               </div>
             ))}
           </div>

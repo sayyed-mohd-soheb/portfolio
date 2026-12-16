@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import ThemedSelect from './ThemedSelect';
 
 const CATEGORIES = ['All', 'Data Science', 'Engineering', 'QA', 'Web'];
 const STATUS_MAP = {
@@ -242,28 +243,21 @@ export default function ProjectsTab({ projects, onSaveProjects, onUploadFile }) 
             <div style={{ display: 'flex', gap: '12px' }}>
               <div style={{ width: '50%' }}>
                 <div className="lb">Category</div>
-                <select
-                  className="in"
+                <ThemedSelect
+                  ariaLabel="Project category"
                   value={draft.category}
-                  onChange={(e) => setDraft({ ...draft, category: e.target.value })}
-                >
-                  <option>Data Science</option>
-                  <option>Engineering</option>
-                  <option>QA</option>
-                  <option>Web</option>
-                </select>
+                  options={['Data Science', 'Engineering', 'QA', 'Web']}
+                  onChange={(val) => setDraft({ ...draft, category: val })}
+                />
               </div>
               <div style={{ width: '50%' }}>
                 <div className="lb">Status</div>
-                <select
-                  className="in"
+                <ThemedSelect
+                  ariaLabel="Project status"
                   value={draft.statusLabel}
-                  onChange={(e) => setDraft({ ...draft, statusLabel: e.target.value })}
-                >
-                  <option>In progress</option>
-                  <option>Completed</option>
-                  <option>Planned</option>
-                </select>
+                  options={['In progress', 'Completed', 'Planned']}
+                  onChange={(val) => setDraft({ ...draft, statusLabel: val })}
+                />
               </div>
             </div>
 
