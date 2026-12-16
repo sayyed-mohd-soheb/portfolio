@@ -88,13 +88,20 @@ export default function ProjectsTab({ projects, onSaveProjects, onUploadFile }) 
     setDraft(updated);
   };
 
+  const handleDeleteById = (targetProj) => {
+    if (!targetProj) return;
+    if (!window.confirm(`Delete project "${targetProj.title}"?`)) return;
+    const next = projects.filter((p) => p.id !== targetProj.id);
+    onSaveProjects(next, 'Deleted', targetProj.title);
+    if (selectedId === targetProj.id) {
+      const fallback = next[0] || null;
+      setSelectedId(fallback?.id || null);
+      setDraft(fallback);
+    }
+  };
+
   const handleDelete = () => {
-    if (!draft) return;
-    const next = projects.filter((p) => p.id !== draft.id);
-    onSaveProjects(next, 'Deleted', draft.title);
-    const fallback = next[0] || null;
-    setSelectedId(fallback?.id || null);
-    setDraft(fallback);
+    handleDeleteById(draft);
   };
 
   return (
@@ -147,7 +154,7 @@ export default function ProjectsTab({ projects, onSaveProjects, onUploadFile }) 
             <span className="mo" style={{ width: '110px' }}>Status</span>
             <span className="mo" style={{ width: '60px' }}>Featured</span>
             <span className="mo" style={{ width: '84px' }}>State</span>
-            <span style={{ width: '36px' }} />
+            <span style={{ width: '80px' }} />
           </div>
 
           {visible.map((proj) => (
@@ -183,11 +190,26 @@ export default function ProjectsTab({ projects, onSaveProjects, onUploadFile }) 
                   {proj.published ? 'Published' : 'Draft'}
                 </span>
               </span>
-              <span className="ib">
+              <span className="ib" title="Edit">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
                   <path d="M4 20h4L19 9l-4-4L4 16z" />
                 </svg>
               </span>
+              <button
+                type="button"
+                className="ib"
+                title="Delete project"
+                aria-label={`Delete ${proj.title}`}
+                style={{ color: '#B3261E' }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDeleteById(proj);
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                </svg>
+              </button>
             </div>
           ))}
         </div>

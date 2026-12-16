@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 
 export default function ResumeTab({ resume, onSaveResume, onUploadFile }) {
   const [lastUpdated, setLastUpdated] = useState(resume.lastUpdated);
+  const [newTitle, setNewTitle] = useState('');
+  const [publishOnUpload, setPublishOnUpload] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -12,50 +14,80 @@ export default function ResumeTab({ resume, onSaveResume, onUploadFile }) {
     try {
       const uploaded = await onUploadFile(file);
       if (uploaded?.url) {
+        const isPublished = publishOnUpload;
         const newVersion = {
           id: `r-${Date.now()}`,
+          title: newTitle.trim() || uploaded.filename.replace(/\.pdf$/i, ''),
           filename: uploaded.filename,
           size: uploaded.size,
           uploadedAt: uploaded.uploadedAt,
           url: uploaded.url,
-          active: true,
+          active: isPublished,
+          status: isPublished ? 'published' : 'draft',
         };
         const updatedVersions = [
           newVersion,
-          ...resume.versions.map((v) => ({ ...v, active: false })),
+          ...resume.versions.map((v) =>
+            isPublished ? { ...v, active: false, status: 'draft' } : v
+          ),
         ];
         onSaveResume(
           {
             ...resume,
-            lastUpdated: uploaded.uploadedAt,
-            activeUrl: uploaded.url,
-            activeFilename: uploaded.filename,
+            lastUpdated: isPublished ? uploaded.uploadedAt : resume.lastUpdated,
+            activeUrl: isPublished ? uploaded.url : resume.activeUrl,
+            activeFilename: isPublished ? uploaded.filename : resume.activeFilename,
             versions: updatedVersions,
           },
-          'Uploaded',
-          'Resume PDF'
+          isPublished ? 'Published' : 'Saved draft',
+          newVersion.title
         );
-        setLastUpdated(uploaded.uploadedAt);
+        if (isPublished) setLastUpdated(uploaded.uploadedAt);
+        setNewTitle('');
       }
     } finally {
       setUploading(false);
     }
   };
 
-  const handleMakeActive = (version) => {
-    const updatedVersions = resume.versions.map((v) => ({
-      ...v,
-      active: v.id === version.id,
-    }));
+  const handleToggleActive = (version) => {
+    const nextActive = !(version.status === 'published' || version.active);
+    const updatedVersions = resume.versions.map((v) => {
+      const isMatch = v.id === version.id;
+      const active = isMatch ? nextActive : false;
+      return {
+        ...v,
+        active,
+        status: active ? 'published' : 'draft',
+      };
+    });
     onSaveResume(
       {
         ...resume,
-        activeUrl: version.url,
-        activeFilename: version.filename,
+        activeUrl: nextActive ? version.url : '',
+        activeFilename: nextActive ? version.filename : '',
+        lastUpdated: nextActive ? version.uploadedAt || resume.lastUpdated : resume.lastUpdated,
         versions: updatedVersions,
       },
-      'Activated',
-      version.filename
+      nextActive ? 'Activated' : 'Deactivated',
+      version.title || version.filename
+    );
+  };
+
+  const handleDeleteVersion = (version) => {
+    const label = version.title || version.filename;
+    if (!window.confirm(`Delete resume "${label}"?`)) return;
+    const wasActive = version.status === 'published' || version.active;
+    const updatedVersions = resume.versions.filter((v) => v.id !== version.id);
+    onSaveResume(
+      {
+        ...resume,
+        activeUrl: wasActive ? '' : resume.activeUrl,
+        activeFilename: wasActive ? '' : resume.activeFilename,
+        versions: updatedVersions,
+      },
+      'Deleted',
+      label
     );
   };
 
@@ -83,7 +115,7 @@ export default function ResumeTab({ resume, onSaveResume, onUploadFile }) {
         <div>
           <h1>Resume</h1>
           <p style={{ color: '#4A383C', marginTop: '8px' }}>
-            Upload the PDF and control the web version.
+            Upload tailored PDF drafts and switch which published resume is served live.
           </p>
         </div>
         {resume.activeUrl && (
@@ -97,11 +129,30 @@ export default function ResumeTab({ resume, onSaveResume, onUploadFile }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           <div className="cd" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <h2>Upload new PDF</h2>
+            <div>
+              <div className="lb">Version label (e.g. Data Science Resume)</div>
+              <input
+                className="in"
+                placeholder="Optional label for this resume version"
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+              />
+            </div>
+
+            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px' }}>
+              <input
+                type="checkbox"
+                checked={publishOnUpload}
+                onChange={(e) => setPublishOnUpload(e.target.checked)}
+              />
+              Publish immediately (uncheck to save as Draft)
+            </label>
+
             <div
               style={{
                 border: '2px dashed #BBAE97',
                 borderRadius: '12px',
-                padding: '36px',
+                padding: '32px',
                 textAlign: 'center',
                 display: 'flex',
                 flexDirection: 'column',
@@ -149,35 +200,49 @@ export default function ResumeTab({ resume, onSaveResume, onUploadFile }) {
 
           <div className="cd">
             <div style={{ padding: '18px 16px 8px' }}>
-              <h2>Version history</h2>
+              <h2>Resume versions ({resume.versions.length})</h2>
             </div>
-            {resume.versions.map((v) => (
-              <div key={v.id} className="row">
-                <span style={{ color: '#7A1530' }}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-                    <path d="M7 3h7l5 5v13H7zM14 3v5h5" />
-                  </svg>
-                </span>
-                <div style={{ flex: 1 }}>
-                  <b>{v.filename}</b>
-                  <div style={{ color: '#4A383C', fontSize: '13px' }}>
-                    {v.size} · uploaded {v.uploadedAt}
+            {resume.versions.map((v) => {
+              const isPublished = v.status === 'published' || v.active;
+              return (
+                <div key={v.id} className="row">
+                  <span style={{ color: '#7A1530' }}>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                      <path d="M7 3h7l5 5v13H7zM14 3v5h5" />
+                    </svg>
+                  </span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <b>{v.title || v.filename}</b>
+                    <div style={{ color: '#4A383C', fontSize: '13px' }}>
+                      {v.filename} · {v.size} · {v.uploadedAt}
+                    </div>
                   </div>
-                </div>
-                {v.active ? (
-                  <span className="pl pb">Active</span>
-                ) : (
+                  <span className={`pl ${isPublished ? 'pb' : 'dr'}`}>
+                    {isPublished ? 'Active' : 'Inactive'}
+                  </span>
                   <button
                     type="button"
-                    className="bt"
-                    style={{ height: '34px' }}
-                    onClick={() => handleMakeActive(v)}
+                    className={`tg ${isPublished ? '' : 'off'}`}
+                    role="switch"
+                    aria-checked={isPublished}
+                    title={isPublished ? 'Deactivate resume' : 'Set as active resume'}
+                    onClick={() => handleToggleActive(v)}
+                  />
+                  <button
+                    type="button"
+                    className="ib"
+                    title="Delete resume"
+                    aria-label={`Delete ${v.title || v.filename}`}
+                    style={{ color: '#B3261E' }}
+                    onClick={() => handleDeleteVersion(v)}
                   >
-                    Make active
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                    </svg>
                   </button>
-                )}
-              </div>
-            ))}
+                </div>
+              );
+            })}
           </div>
         </div>
 

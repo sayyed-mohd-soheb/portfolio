@@ -3,6 +3,35 @@ import { useState } from 'react';
 export default function SkillsTab({ skills, onSaveSkills }) {
   const [groups, setGroups] = useState(skills);
 
+  const updateGroupField = (groupIdx, field, value) => {
+    setGroups(
+      groups.map((g, gi) => (gi === groupIdx ? { ...g, [field]: value } : g))
+    );
+  };
+
+  const addSkillTable = () => {
+    const newGroup = {
+      id: `s-${Date.now()}`,
+      heading: 'New Category',
+      tagline: 'Tools & technologies',
+      icon: 'code',
+      items: [
+        {
+          id: `sk-${Date.now()}`,
+          name: 'New skill',
+          level: 'Intermediate',
+          learning: false,
+        },
+      ],
+    };
+    setGroups([...groups, newGroup]);
+  };
+
+  const removeSkillTable = (groupIdx, heading) => {
+    if (!window.confirm(`Delete skill table "${heading}"?`)) return;
+    setGroups(groups.filter((_, gi) => gi !== groupIdx));
+  };
+
   const updateItem = (groupIdx, itemIdx, field, value) => {
     const next = groups.map((g, gi) => {
       if (gi !== groupIdx) return g;
@@ -48,16 +77,21 @@ export default function SkillsTab({ skills, onSaveSkills }) {
 
   return (
     <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px', flexWrap: 'wrap' }}>
         <div>
           <h1>Skills</h1>
           <p style={{ color: '#4A383C', marginTop: '8px' }}>
-            Manage the 4 skill columns shown in &ldquo;What I work with&rdquo;.
+            Manage skill category tables shown in &ldquo;What I work with&rdquo;.
           </p>
         </div>
-        <button type="submit" className="bt bp">
-          Save all skills
-        </button>
+        <div style={{ display: 'flex', gap: '10px' }}>
+          <button type="button" className="bt" onClick={addSkillTable}>
+            + Add Skill Table
+          </button>
+          <button type="submit" className="bt bp">
+            Save all skills
+          </button>
+        </div>
       </div>
 
       <div className="ad-grid-2">
@@ -67,17 +101,41 @@ export default function SkillsTab({ skills, onSaveSkills }) {
             className="cd"
             style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2>{group.heading}</h2>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+              <input
+                className="in"
+                style={{ fontFamily: "'Instrument Serif',serif", fontSize: '24px', height: '38px' }}
+                value={group.heading}
+                onChange={(e) => updateGroupField(gi, 'heading', e.target.value)}
+                aria-label="Category heading"
+              />
               <button
                 type="button"
                 className="bt"
-                style={{ height: '32px', padding: '0 12px' }}
+                style={{ height: '32px', padding: '0 12px', flex: 'none' }}
                 onClick={() => addSkill(gi)}
               >
                 + Add
               </button>
+              <button
+                type="button"
+                className="ib"
+                title="Delete skill table"
+                style={{ color: '#B3261E', width: '32px', height: '32px' }}
+                onClick={() => removeSkillTable(gi, group.heading)}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                </svg>
+              </button>
             </div>
+
+            <input
+              className="in"
+              placeholder="Short category tagline"
+              value={group.tagline || ''}
+              onChange={(e) => updateGroupField(gi, 'tagline', e.target.value)}
+            />
 
             {group.items.map((item, ii) => (
               <div

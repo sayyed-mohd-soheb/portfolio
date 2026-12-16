@@ -337,6 +337,62 @@ em {
   box-shadow: 0 40px 60px -28px rgba(26, 13, 16, 0.4);
 }
 
+.ct-glass {
+  position: absolute;
+  right: 48px;
+  bottom: 36px;
+  width: 240px;
+  height: 150px;
+  border-radius: 22px;
+  border: 1px solid rgba(244, 182, 166, 0.32);
+  background: linear-gradient(
+    135deg,
+    rgba(245, 238, 226, 0.14) 0%,
+    rgba(244, 182, 166, 0.06) 55%,
+    rgba(245, 238, 226, 0.03) 100%
+  );
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 24px 50px -16px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(245, 238, 226, 0.28);
+  pointer-events: none;
+  overflow: hidden;
+  animation: ctGlassFloat 7s ease-in-out infinite;
+}
+
+.ct-glass::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(244, 182, 166, 0.24) 50%,
+    transparent 65%
+  );
+  animation: ctGlassShimmer 5.5s ease-in-out infinite;
+}
+
+@keyframes ctGlassFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(-1deg);
+  }
+}
+
+@keyframes ctGlassShimmer {
+  0% {
+    transform: translateX(-60%);
+  }
+  100% {
+    transform: translateX(60%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
@@ -369,6 +425,19 @@ button:focus-visible {
   outline: 3px solid #F4B6A6;
   outline-offset: 3px;
   box-shadow: 0 0 0 6px #1A0D10;
+}
+
+.ft-link {
+  transition: color 0.15s ease, transform 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+}
+
+.ft-link:hover {
+  color: #7A1530;
+  transform: translateX(2px);
 }
 
 .mobile-drawer {
@@ -451,6 +520,9 @@ button:focus-visible {
   .rb,
   .ct {
     padding: 64px 20px !important;
+  }
+  .ct-glass {
+    display: none;
   }
   .rb {
     flex-direction: column;

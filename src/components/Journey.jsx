@@ -17,7 +17,7 @@ export default function Journey({ timeline = [] }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div className="m">The story so far</div>
           <h2>
-            Four chapters, <em>one signal</em>
+            A Journey of <em>Learning &amp; Growth.</em>
           </h2>
         </div>
         <a href="#journey" className="c" style={{ fontWeight: 600 }}>
@@ -42,18 +42,34 @@ export default function Journey({ timeline = [] }) {
             }}
           >
             <div style={numberStyle}>{chapter.number}</div>
-            <div>
-              <div
-                style={{
-                  fontFamily: "'Instrument Serif',serif",
-                  fontSize: '46px',
-                  lineHeight: 1.05,
-                }}
-              >
-                {chapter.title}
-              </div>
-              <div className="m" style={{ marginTop: '8px' }}>
-                {chapter.subtitle}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              {chapter.logoUrl && (
+                <img
+                  src={chapter.logoUrl}
+                  alt={`${chapter.title} logo`}
+                  style={{
+                    width: '48px',
+                    height: '48px',
+                    borderRadius: '10px',
+                    objectFit: 'cover',
+                    border: '1px solid #DCD1BE',
+                    flex: 'none',
+                  }}
+                />
+              )}
+              <div>
+                <div
+                  style={{
+                    fontFamily: "'Instrument Serif',serif",
+                    fontSize: '46px',
+                    lineHeight: 1.05,
+                  }}
+                >
+                  {chapter.title}
+                </div>
+                <div className="m" style={{ marginTop: '8px' }}>
+                  {chapter.subtitle}
+                </div>
               </div>
             </div>
             <div

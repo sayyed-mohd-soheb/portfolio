@@ -46,7 +46,10 @@ export default function PortfolioPage() {
         <Journey timeline={portfolio.timeline} />
         <Projects projects={portfolio.projects} />
         <Skills skills={portfolio.skills} />
-        <Experience experience={portfolio.experience} />
+        <Experience
+          experience={portfolio.experience}
+          educationEntries={portfolio.education?.entries}
+        />
         <Education education={portfolio.education} />
         <ResumeBanner resume={portfolio.resume} />
         <Contact seo={portfolio.seo} settings={portfolio.settings} />

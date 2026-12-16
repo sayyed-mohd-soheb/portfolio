@@ -64,6 +64,10 @@ export default function Projects({ projects = [] }) {
   const featured = published.find((p) => p.featured) || published[0];
   const secondary = published.filter((p) => p.id !== featured?.id).slice(0, 2);
 
+  const isPlaceholderState =
+    published.length === 0 ||
+    published.every((p) => p.title.trim() === '[Project title]');
+
   return (
     <div id="projects" className="s" style={{ paddingTop: 0 }}>
       <div className="sh">
@@ -77,25 +81,94 @@ export default function Projects({ projects = [] }) {
       </div>
 
       {featured && (
-        <div
-          className="pj"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '7fr 5fr',
-            gap: '28px',
-            alignItems: 'start',
-          }}
-        >
-          <ProjectCard project={featured} thumbnailHeight={430} />
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-            {secondary.map((project) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                thumbnailHeight={110}
-              />
-            ))}
+        <div style={{ position: 'relative' }}>
+          <div
+            className="pj"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '7fr 5fr',
+              gap: '28px',
+              alignItems: 'start',
+              ...(isPlaceholderState
+                ? {
+                    filter: 'grayscale(0.75) opacity(0.65)',
+                    pointerEvents: 'none',
+                    userSelect: 'none',
+                  }
+                : {}),
+            }}
+            aria-hidden={isPlaceholderState ? 'true' : undefined}
+          >
+            <ProjectCard project={featured} thumbnailHeight={430} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+              {secondary.map((project) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  thumbnailHeight={110}
+                />
+              ))}
+            </div>
           </div>
+
+          {isPlaceholderState && (
+            <div
+              role="status"
+              aria-label="Projects upcoming"
+              style={{
+                position: 'absolute',
+                inset: '-12px',
+                borderRadius: '12px',
+                background: 'rgba(115, 110, 106, 0.36)',
+                WebkitBackdropFilter: 'blur(4px)',
+                backdropFilter: 'blur(4px)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '24px',
+                zIndex: 2,
+              }}
+            >
+              <div
+                style={{
+                  background: '#1A0D10',
+                  color: '#F5EEE2',
+                  border: '1px solid rgba(244, 182, 166, 0.45)',
+                  borderRadius: '14px',
+                  padding: '24px 40px',
+                  textAlign: 'center',
+                  boxShadow: '0 24px 48px rgba(26, 13, 16, 0.35)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                <span
+                  className="m"
+                  style={{
+                    color: '#F4B6A6',
+                    letterSpacing: '0.16em',
+                    fontSize: '12px',
+                  }}
+                >
+                  Selected Work
+                </span>
+                <div
+                  style={{
+                    fontFamily: "'Instrument Serif',serif",
+                    fontSize: '42px',
+                    lineHeight: 1,
+                  }}
+                >
+                  Upcoming
+                </div>
+                <p style={{ color: '#E2C3BC', fontSize: '14px', maxWidth: '320px' }}>
+                  Data Science, Engineering, and QA case studies are being curated and will be published soon.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -123,6 +123,7 @@ export default function AdminPage() {
             onSaveTimeline={(timeline, action, target) =>
               persistPortfolio({ ...portfolio, timeline }, action, target)
             }
+            onUploadFile={handleUploadFile}
           />
         )}
         {activeTab === 'experience' && (

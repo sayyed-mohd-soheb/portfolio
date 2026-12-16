@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { navLinks } from '../data/portfolioData';
+import BotLogo from './BotLogo';
 
 export default function Hero({ settings, seo, education, resume }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [bioExpanded, setBioExpanded] = useState(false);
 
   return (
     <div
@@ -13,7 +15,8 @@ export default function Hero({ settings, seo, education, resume }) {
         overflow: 'hidden',
         background: '#4A0E1C',
         color: '#F5EEE2',
-        height: '940px',
+        minHeight: '940px',
+        paddingBottom: '72px',
       }}
     >
       <div
@@ -85,15 +88,7 @@ export default function Hero({ settings, seo, education, resume }) {
           borderBottom: '1px solid rgba(245,238,226,.28)',
         }}
       >
-        <div
-          style={{
-            fontFamily: "'Instrument Serif',serif",
-            fontSize: '30px',
-            fontStyle: 'italic',
-          }}
-        >
-          {settings.monogram}
-        </div>
+        <BotLogo monogram={settings.monogram} />
         <nav
           className="nv"
           aria-label="Primary"
@@ -191,24 +186,52 @@ export default function Hero({ settings, seo, education, resume }) {
         </p>
         <h1
           className="rise"
-          style={{ fontSize: '104px', lineHeight: 0.95, animationDelay: '.25s' }}
+          style={{ fontSize: 'clamp(42px, 5vw, 68px)', lineHeight: 1.02, animationDelay: '.25s' }}
         >
           {seo.heroTitlePrefix}{' '}
           <em className="x3" style={{ color: '#F4B6A6' }}>
             {seo.heroTitleHighlight}
           </em>
         </h1>
-        <p
-          className="rise"
-          style={{
-            fontSize: '19px',
-            color: '#E2C3BC',
-            maxWidth: '540px',
-            animationDelay: '.45s',
-          }}
-        >
-          {seo.heroSubtitle}
-        </p>
+        <div className="rise" style={{ maxWidth: '540px', animationDelay: '.45s' }}>
+          <p
+            style={{
+              fontSize: '18px',
+              color: '#E2C3BC',
+              whiteSpace: 'pre-line',
+              ...(bioExpanded
+                ? {}
+                : {
+                    display: '-webkit-box',
+                    WebkitLineClamp: 4,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden',
+                  }),
+            }}
+          >
+            {seo.heroSubtitle}
+          </p>
+          <button
+            type="button"
+            onClick={() => setBioExpanded((prev) => !prev)}
+            aria-expanded={bioExpanded}
+            style={{
+              marginTop: '8px',
+              background: 'none',
+              border: 0,
+              padding: 0,
+              color: '#F4B6A6',
+              fontFamily: "'IBM Plex Mono',monospace",
+              fontSize: '12px',
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+              cursor: 'pointer',
+              fontWeight: 600,
+            }}
+          >
+            {bioExpanded ? 'Less ↑' : 'More ↓'}
+          </button>
+        </div>
         <div
           className="rise"
           style={{ display: 'flex', gap: '14px', animationDelay: '.6s' }}
@@ -290,7 +313,7 @@ export default function Hero({ settings, seo, education, resume }) {
               <i />
               Completed
             </span>
-            <span>B.E. Electronics &amp; Telecom · QA internship</span>
+            <span>B.E. Electronics &amp; Telecom · 6-Month QA Internship</span>
           </div>
           <div
             className="g fc"

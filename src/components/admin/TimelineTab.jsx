@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 const CATEGORIES = ['All', 'Work', 'Education', 'Project', 'Goal'];
 const STATUS_MAP = {
@@ -7,11 +7,20 @@ const STATUS_MAP = {
   Planned: 'p',
 };
 
-export default function TimelineTab({ timeline, onSaveTimeline }) {
+const formatMonthValue = (val) => {
+  if (!val || !/^\d{4}-\d{2}$/.test(val)) return val || '';
+  const [year, month] = val.split('-');
+  const d = new Date(Number(year), Number(month) - 1, 1);
+  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+};
+
+export default function TimelineTab({ timeline, onSaveTimeline, onUploadFile }) {
   const [filter, setFilter] = useState('All');
   const [selectedId, setSelectedId] = useState(timeline[0]?.id || null);
   const [draft, setDraft] = useState(timeline[0] || null);
   const [dirty, setDirty] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const logoInputRef = useRef(null);
 
   const visible = timeline.filter(
     (item) => filter === 'All' || item.category === filter
@@ -38,6 +47,7 @@ export default function TimelineTab({ timeline, onSaveTimeline }) {
       endDate: '',
       dates: '[dates]',
       summary: '',
+      logoUrl: '',
       published: false,
       planned: false,
     };
@@ -72,13 +82,15 @@ export default function TimelineTab({ timeline, onSaveTimeline }) {
     e.preventDefault();
     if (!draft) return;
     const statusClass = STATUS_MAP[draft.statusLabel] || 'c';
+    const formattedStart = formatMonthValue(draft.startDate);
+    const formattedEnd = draft.endDate === 'Present' ? 'Present' : formatMonthValue(draft.endDate);
     const updated = {
       ...draft,
       statusClass,
       planned: draft.statusLabel === 'Planned',
       dates:
-        draft.startDate || draft.endDate
-          ? `${draft.startDate}${draft.endDate ? ` – ${draft.endDate}` : ''}`
+        formattedStart || formattedEnd
+          ? `${formattedStart}${formattedEnd ? ` – ${formattedEnd}` : ''}`
           : draft.dates,
     };
     const next = timeline.map((t) => (t.id === updated.id ? updated : t));
@@ -87,16 +99,38 @@ export default function TimelineTab({ timeline, onSaveTimeline }) {
     setDirty(false);
   };
 
-  const handleDelete = () => {
-    if (!draft) return;
+  const handleDeleteById = (targetItem) => {
+    if (!targetItem) return;
+    if (!window.confirm(`Delete milestone "${targetItem.title}"?`)) return;
     const next = timeline
-      .filter((t) => t.id !== draft.id)
+      .filter((t) => t.id !== targetItem.id)
       .map((item, i) => ({ ...item, number: String(i + 1).padStart(2, '0') }));
-    onSaveTimeline(next, 'Deleted', draft.title);
-    const fallback = next[0] || null;
-    setSelectedId(fallback?.id || null);
-    setDraft(fallback);
-    setDirty(false);
+    onSaveTimeline(next, 'Deleted', targetItem.title);
+    if (selectedId === targetItem.id) {
+      const fallback = next[0] || null;
+      setSelectedId(fallback?.id || null);
+      setDraft(fallback);
+      setDirty(false);
+    }
+  };
+
+  const handleDelete = () => {
+    handleDeleteById(draft);
+  };
+
+  const handleLogoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !draft || !onUploadFile) return;
+    setUploadingLogo(true);
+    try {
+      const uploaded = await onUploadFile(file);
+      if (uploaded?.url) {
+        setDraft({ ...draft, logoUrl: uploaded.url });
+        setDirty(true);
+      }
+    } finally {
+      setUploadingLogo(false);
+    }
   };
 
   return (
@@ -195,6 +229,18 @@ export default function TimelineTab({ timeline, onSaveTimeline }) {
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
                       <path d="M4 20h4L19 9l-4-4L4 16z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="ib"
+                    title="Delete milestone"
+                    aria-label={`Delete ${item.title}`}
+                    style={{ color: '#B3261E' }}
+                    onClick={() => handleDeleteById(item)}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
                     </svg>
                   </button>
                 </div>
@@ -311,9 +357,9 @@ export default function TimelineTab({ timeline, onSaveTimeline }) {
               <div style={{ width: '50%' }}>
                 <div className="lb">Start</div>
                 <input
+                  type="month"
                   className="in"
-                  placeholder="MM / YYYY"
-                  value={draft.startDate}
+                  value={/^\d{4}-\d{2}$/.test(draft.startDate || '') ? draft.startDate : ''}
                   onChange={(e) => {
                     setDraft({ ...draft, startDate: e.target.value });
                     setDirty(true);
@@ -321,11 +367,25 @@ export default function TimelineTab({ timeline, onSaveTimeline }) {
                 />
               </div>
               <div style={{ width: '50%' }}>
-                <div className="lb">End</div>
+                <div className="lb" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>End</span>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 400, fontSize: '12px', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={draft.endDate === 'Present'}
+                      onChange={(e) => {
+                        setDraft({ ...draft, endDate: e.target.checked ? 'Present' : '' });
+                        setDirty(true);
+                      }}
+                    />
+                    Present
+                  </label>
+                </div>
                 <input
+                  type="month"
                   className="in"
-                  placeholder="MM / YYYY"
-                  value={draft.endDate}
+                  disabled={draft.endDate === 'Present'}
+                  value={/^\d{4}-\d{2}$/.test(draft.endDate || '') ? draft.endDate : ''}
                   onChange={(e) => {
                     setDraft({ ...draft, endDate: e.target.value });
                     setDirty(true);
@@ -344,6 +404,74 @@ export default function TimelineTab({ timeline, onSaveTimeline }) {
                   setDirty(true);
                 }}
               />
+            </div>
+
+            <div>
+              <div className="lb">Organization Logo (upload or URL)</div>
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                {draft.logoUrl ? (
+                  <img
+                    src={draft.logoUrl}
+                    alt={`${draft.title} logo`}
+                    style={{
+                      width: '48px',
+                      height: '48px',
+                      borderRadius: '10px',
+                      objectFit: 'cover',
+                      border: '1px solid #DCD1BE',
+                      flex: 'none',
+                    }}
+                  />
+                ) : (
+                  <span
+                    className="sw"
+                    style={{ width: '48px', height: '48px', borderRadius: '10px' }}
+                  />
+                )}
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <input
+                      ref={logoInputRef}
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={handleLogoUpload}
+                    />
+                    <button
+                      type="button"
+                      className="bt"
+                      style={{ height: '34px' }}
+                      onClick={() => logoInputRef.current?.click()}
+                      disabled={uploadingLogo}
+                    >
+                      {uploadingLogo ? 'Uploading...' : 'Add Logo'}
+                    </button>
+                    {draft.logoUrl && (
+                      <button
+                        type="button"
+                        className="bt bd"
+                        style={{ height: '34px' }}
+                        onClick={() => {
+                          setDraft({ ...draft, logoUrl: '' });
+                          setDirty(true);
+                        }}
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    className="in"
+                    style={{ height: '34px' }}
+                    placeholder="Or paste logo image URL (https://...)"
+                    value={draft.logoUrl || ''}
+                    onChange={(e) => {
+                      setDraft({ ...draft, logoUrl: e.target.value });
+                      setDirty(true);
+                    }}
+                  />
+                </div>
+              </div>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>

@@ -8,6 +8,12 @@ export default function DashboardTab({ portfolio, onNavigate }) {
   const projectDraft = projectCount - projectPublished;
 
   const skillCount = portfolio.skills.reduce((acc, g) => acc + g.items.length, 0);
+  const resumeVersions = portfolio.resume?.versions || [];
+  const resumeCount = resumeVersions.length;
+  const resumePublished = resumeVersions.filter(
+    (v) => v.status === 'published' || v.active
+  ).length;
+  const resumeDraft = resumeCount - resumePublished;
   const missingAltCount = portfolio.projects.filter((p) => !p.thumbnailAlt).length;
   const missingEndCount = portfolio.timeline.filter((t) => !t.endDate && !t.planned).length;
 
@@ -66,10 +72,10 @@ export default function DashboardTab({ portfolio, onNavigate }) {
         <div className="cd" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <span className="mo">Resume PDF</span>
           <span style={{ font: "400 44px/1 'Instrument Serif',serif" }}>
-            {portfolio.resume.activeUrl ? 'Active' : 'Template'}
+            {resumeCount}
           </span>
           <span style={{ color: '#4A383C', fontSize: '13px' }}>
-            Updated {portfolio.resume.lastUpdated}
+            {resumePublished} published · {resumeDraft} draft
           </span>
         </div>
       </div>

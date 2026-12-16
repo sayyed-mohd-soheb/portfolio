@@ -21,8 +21,53 @@ export default function Contact({ seo, settings }) {
         }}
       />
       <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          right: '20px',
+          bottom: '-20px',
+          width: '280px',
+          height: '280px',
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(244,182,166,0.28) 0%, transparent 70%)',
+          pointerEvents: 'none',
+        }}
+      />
+      <div className="ct-glass" aria-hidden="true">
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 1,
+            padding: '20px',
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            textAlign: 'left',
+          }}
+        >
+          <span className="st i" style={{ color: '#F4B6A6' }}>
+            <i style={{ borderColor: '#F4B6A6' }} />
+            Open to connect
+          </span>
+          <div
+            style={{
+              fontFamily: "'Instrument Serif',serif",
+              fontStyle: 'italic',
+              fontSize: '26px',
+              color: '#F5EEE2',
+              lineHeight: 1.1,
+            }}
+          >
+            Data Science &amp; ML
+          </div>
+        </div>
+      </div>
+
+      <div
         style={{
           position: 'relative',
+          zIndex: 1,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
