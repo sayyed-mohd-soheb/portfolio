@@ -11,14 +11,13 @@ export default function Skills({ skills = [] }) {
       <div
         style={{
           textAlign: 'center',
-          marginBottom: '56px',
+          marginBottom: '36px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '16px',
+          gap: '12px',
           alignItems: 'center',
         }}
       >
-        <div className="m">Cast &amp; crew · My Skills</div>
         <h2>
           What I <em>work with</em>
         </h2>

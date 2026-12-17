@@ -1,7 +1,7 @@
 export default function DashboardTab({ portfolio, onNavigate }) {
-  const timelineCount = portfolio.timeline.length;
-  const timelinePublished = portfolio.timeline.filter((t) => t.published).length;
-  const timelineDraft = timelineCount - timelinePublished;
+  const experienceCount = (portfolio.experience || []).length;
+  const experiencePublished = (portfolio.experience || []).filter((e) => e.published !== false).length;
+  const experienceDraft = experienceCount - experiencePublished;
 
   const projectCount = portfolio.projects.length;
   const projectPublished = portfolio.projects.filter((p) => p.published).length;
@@ -37,22 +37,22 @@ export default function DashboardTab({ portfolio, onNavigate }) {
           <button
             type="button"
             className="bt bp"
-            onClick={() => onNavigate('timeline')}
+            onClick={() => onNavigate('experience')}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M12 5v14M5 12h14" />
             </svg>
-            Add milestone
+            Add experience
           </button>
         </div>
       </div>
 
       <div className="ad-grid-4">
         <div className="cd" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <span className="mo">Timeline entries</span>
-          <span style={{ font: "400 44px/1 'Instrument Serif',serif" }}>{timelineCount}</span>
+          <span className="mo">Experience</span>
+          <span style={{ font: "400 44px/1 'Instrument Serif',serif" }}>{experienceCount}</span>
           <span style={{ color: '#4A383C', fontSize: '13px' }}>
-            {timelinePublished} published · {timelineDraft} draft
+            {experiencePublished} published · {experienceDraft} draft
           </span>
         </div>
         <div className="cd" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -132,7 +132,7 @@ export default function DashboardTab({ portfolio, onNavigate }) {
             </span>
             <button
               type="button"
-              onClick={() => onNavigate('timeline')}
+              onClick={() => onNavigate('experience')}
               style={{ fontWeight: 600, color: '#7A1530', background: 'none', border: 0, cursor: 'pointer' }}
             >
               Open
@@ -203,12 +203,12 @@ export default function DashboardTab({ portfolio, onNavigate }) {
             type="button"
             className="bt bp"
             style={{ justifyContent: 'flex-start', height: '48px' }}
-            onClick={() => onNavigate('timeline')}
+            onClick={() => onNavigate('experience')}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M12 5v14M5 12h14" />
             </svg>
-            Add milestone
+            Add experience
           </button>
           <button
             type="button"

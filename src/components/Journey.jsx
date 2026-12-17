@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 const numberStyle = {
   fontFamily: "'Instrument Serif',serif",
   fontStyle: 'italic',
@@ -20,9 +22,9 @@ export default function Journey({ timeline = [] }) {
             A Journey of <em>Learning &amp; Growth.</em>
           </h2>
         </div>
-        <a href="#journey" className="c" style={{ fontWeight: 600 }}>
+        <Link to="/about" className="c" style={{ fontWeight: 600 }}>
           See full journey →
-        </a>
+        </Link>
       </div>
 
       <div style={{ borderTop: '1px solid #1A0D10' }}>

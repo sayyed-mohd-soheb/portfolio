@@ -226,6 +226,117 @@ app.get('/api/portfolio', async (_req, res) => {
   }
 });
 
+const VALID_CHANNELS = new Set([
+  'email',
+  'linkedin',
+  'github',
+  'whatsapp',
+  'instagram',
+  'phone',
+]);
+
+app.post('/api/analytics/click', async (req, res) => {
+  try {
+    const channel = String(req.body?.channel || '').toLowerCase();
+    if (!VALID_CHANNELS.has(channel)) {
+      return res.status(400).json({ error: 'Invalid channel' });
+    }
+    const data = await readPortfolio();
+    const contacted = data.contacted || {
+      clicks: { email: 0, linkedin: 0, github: 0, whatsapp: 0, instagram: 0, phone: 0 },
+      messages: [],
+    };
+    contacted.clicks = {
+      email: 0,
+      linkedin: 0,
+      github: 0,
+      whatsapp: 0,
+      instagram: 0,
+      phone: 0,
+      ...(contacted.clicks || {}),
+    };
+    contacted.clicks[channel] = (contacted.clicks[channel] || 0) + 1;
+    await writePortfolio({ ...data, contacted });
+    res.json({ ok: true, clicks: contacted.clicks });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/contact', async (req, res) => {
+  try {
+    const name = String(req.body?.name || '').trim();
+    const email = String(req.body?.email || '').trim();
+    const message = String(req.body?.message || '').trim();
+    if (!name || !email || !message) {
+      return res.status(400).json({ error: 'Name, email, and message are required' });
+    }
+    const data = await readPortfolio();
+    const contacted = data.contacted || {
+      clicks: { email: 0, linkedin: 0, github: 0, whatsapp: 0, instagram: 0, phone: 0 },
+      messages: [],
+    };
+    const newMessage = {
+      id: `msg-${Date.now()}`,
+      name,
+      email,
+      message,
+      read: false,
+      createdAt: new Date().toLocaleString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    };
+    contacted.messages = [newMessage, ...(contacted.messages || [])];
+    await writePortfolio({ ...data, contacted });
+    res.status(201).json({ ok: true, message: newMessage });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/admin/contacted', requireAdminAuth, async (_req, res) => {
+  try {
+    const data = await readPortfolio();
+    const contacted = data.contacted || {
+      clicks: { email: 0, linkedin: 0, github: 0, whatsapp: 0, instagram: 0, phone: 0 },
+      messages: [],
+    };
+    res.json(contacted);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.patch('/api/admin/contacted/messages/:id', requireAdminAuth, async (req, res) => {
+  try {
+    const data = await readPortfolio();
+    const contacted = data.contacted || { clicks: {}, messages: [] };
+    contacted.messages = (contacted.messages || []).map((m) =>
+      m.id === req.params.id ? { ...m, read: Boolean(req.body?.read) } : m
+    );
+    await writePortfolio({ ...data, contacted });
+    res.json(contacted);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/admin/contacted/messages/:id', requireAdminAuth, async (req, res) => {
+  try {
+    const data = await readPortfolio();
+    const contacted = data.contacted || { clicks: {}, messages: [] };
+    contacted.messages = (contacted.messages || []).filter((m) => m.id !== req.params.id);
+    await writePortfolio({ ...data, contacted });
+    res.json(contacted);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.put('/api/portfolio', requireAdminAuth, async (req, res) => {
   try {
     const updated = await writePortfolio(req.body);

@@ -1,35 +1,52 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { navLinks } from '../data/portfolioData';
+import BrandMark from './BrandMark';
 import BotLogo from './BotLogo';
 
 export default function Navbar({ monogram = 'S. M.' }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  const handleHashNav = (e, href, onClick) => {
+    e.preventDefault();
+    const id = href.replace('/#', '');
+    if (onClick) onClick();
+    if (pathname === '/') {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      navigate('/', { state: { scrollTo: id } });
+    }
+  };
 
   const renderLink = (link, onClick) => {
-    const isRoute = link.href.startsWith('/') && !link.href.startsWith('/#');
+    const isHash = link.href.startsWith('/#');
     const isActive =
       (link.href === '/' && pathname === '/') ||
-      (isRoute && pathname === link.href);
+      (!isHash && link.href !== '/' && pathname === link.href);
 
-    if (isRoute) {
+    if (isHash) {
       return (
-        <Link
+        <a
           key={link.label}
-          to={link.href}
-          onClick={onClick}
-          style={isActive ? { color: '#F5EEE2', fontWeight: 600 } : undefined}
+          href={link.href}
+          onClick={(e) => handleHashNav(e, link.href, onClick)}
         >
           {link.label}
-        </Link>
+        </a>
       );
     }
 
     return (
-      <a key={link.label} href={link.href} onClick={onClick}>
+      <Link
+        key={link.label}
+        to={link.href}
+        onClick={onClick}
+        style={isActive ? { color: '#F5EEE2', fontWeight: 600 } : undefined}
+      >
         {link.label}
-      </a>
+      </Link>
     );
   };
 
@@ -55,7 +72,9 @@ export default function Navbar({ monogram = 'S. M.' }) {
           color: '#F5EEE2',
         }}
       >
-        <BotLogo monogram={monogram} />
+        <Link to="/" aria-label={`${monogram} Home`}>
+          <BrandMark variant="light" />
+        </Link>
         <nav
           className="nv"
           aria-label="Primary"
@@ -119,6 +138,7 @@ export default function Navbar({ monogram = 'S. M.' }) {
           </Link>
         </nav>
       )}
+      <BotLogo />
     </>
   );
 }

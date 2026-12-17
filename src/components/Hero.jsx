@@ -1,8 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from './Navbar';
 
 export default function Hero({ settings, seo, education, resume }) {
   const [bioExpanded, setBioExpanded] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
+
+  useEffect(() => {
+    if (!resumeOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setResumeOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [resumeOpen]);
 
   return (
     <div
@@ -85,7 +96,7 @@ export default function Hero({ settings, seo, education, resume }) {
           display: 'flex',
           flexDirection: 'column',
           gap: '30px',
-          width: '700px',
+          width: 'min(780px, 60%)',
         }}
       >
         <p className="m rise" style={{ color: '#F4B6A6', animationDelay: '.1s' }}>
@@ -93,10 +104,10 @@ export default function Hero({ settings, seo, education, resume }) {
         </p>
         <h1
           className="rise"
-          style={{ fontSize: 'clamp(34px, 3.8vw, 54px)', lineHeight: 1.08, animationDelay: '.25s' }}
+          style={{ fontSize: 'clamp(30px, 3.4vw, 48px)', lineHeight: 1.08, animationDelay: '.25s' }}
         >
           {(seo.heroTitlePrefix || '')
-            .split(/\s*\|\s*|\n/)
+            .split(/\s*\|\s*|\r?\n|\s{2,}/)
             .filter(Boolean)
             .map((line, idx) => (
               <span key={idx} style={{ display: 'block' }}>
@@ -148,15 +159,24 @@ export default function Hero({ settings, seo, education, resume }) {
         </div>
         <div
           className="rise"
-          style={{ display: 'flex', gap: '14px', animationDelay: '.6s' }}
+          style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', animationDelay: '.6s' }}
         >
-          <a href="#projects" className="btn b1">
+          <Link to="/projects" className="btn b1">
             View Projects
-          </a>
+          </Link>
+          <button
+            type="button"
+            className="btn b2"
+            style={{ background: 'transparent', cursor: 'pointer', fontFamily: 'inherit' }}
+            onClick={() => setResumeOpen(true)}
+          >
+            Preview Resume
+          </button>
           <a
             href={resume.activeUrl || '#resume'}
+            download={resume.activeUrl ? resume.activeFilename || 'Resume.pdf' : undefined}
             target={resume.activeUrl ? '_blank' : undefined}
-            rel={resume.activeUrl ? 'noreferrer' : undefined}
+            rel={resume.activeUrl ? 'noopener noreferrer' : undefined}
             className="btn b2"
           >
             Download Resume
@@ -189,8 +209,8 @@ export default function Hero({ settings, seo, education, resume }) {
           <div
             className="g fa"
             style={{
-              left: '150px',
-              top: '40px',
+              left: '90px',
+              top: '30px',
               width: '310px',
               height: '430px',
               display: 'flex',
@@ -205,7 +225,12 @@ export default function Hero({ settings, seo, education, resume }) {
               <img
                 src={settings.portraitUrl}
                 alt={settings.portraitAlt || settings.ownerName}
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  objectPosition: 'center top',
+                }}
               />
             ) : (
               'Your portrait'
@@ -214,10 +239,10 @@ export default function Hero({ settings, seo, education, resume }) {
           <div
             className="g fb"
             style={{
-              left: 0,
-              top: '330px',
-              width: '270px',
-              padding: '22px',
+              left: '-12px',
+              top: '360px',
+              width: '260px',
+              padding: '20px',
               display: 'flex',
               flexDirection: 'column',
               gap: '8px',
@@ -232,10 +257,10 @@ export default function Hero({ settings, seo, education, resume }) {
           <div
             className="g fc"
             style={{
-              right: 0,
-              top: '130px',
-              width: '250px',
-              padding: '22px',
+              right: '-16px',
+              top: '300px',
+              width: '235px',
+              padding: '20px',
               display: 'flex',
               flexDirection: 'column',
               gap: '8px',
@@ -250,24 +275,117 @@ export default function Hero({ settings, seo, education, resume }) {
           <div
             className="g fd"
             style={{
-              left: '90px',
+              left: '110px',
               top: '540px',
               width: '300px',
               padding: '22px',
               display: 'flex',
               flexDirection: 'column',
               gap: '8px',
-              borderStyle: 'dashed',
             }}
           >
-            <span className="st p">
+            <span className="st c">
               <i />
-              Planned · a goal
+              Connect
             </span>
-            <span style={{ color: '#E2C3BC' }}>{education.goalStageLabel}</span>
+            <span style={{ fontSize: '14px', fontWeight: 600 }}>
+              Email · LinkedIn · WhatsApp · GitHub
+            </span>
           </div>
         </div>
       </div>
+
+      {resumeOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Resume Preview"
+          onClick={() => setResumeOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 100,
+            background: 'rgba(26, 13, 16, 0.8)',
+            WebkitBackdropFilter: 'blur(8px)',
+            backdropFilter: 'blur(8px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '24px',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '880px',
+              height: '85vh',
+              background: '#F9F4EA',
+              color: '#1A0D10',
+              borderRadius: '16px',
+              border: '1px solid #DCD1BE',
+              boxShadow: '0 30px 60px rgba(0, 0, 0, 0.5)',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+            }}
+          >
+            <div
+              style={{
+                padding: '16px 24px',
+                borderBottom: '1px solid #DCD1BE',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                background: '#F3EDE2',
+              }}
+            >
+              <div>
+                <span className="m" style={{ color: '#7A1530' }}>Resume Preview</span>
+                <div style={{ fontWeight: 600, fontSize: '15px' }}>
+                  {resume.activeFilename || 'Resume.pdf'}
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                {resume.activeUrl && (
+                  <a
+                    href={resume.activeUrl}
+                    download={resume.activeFilename || 'Resume.pdf'}
+                    className="btn b1"
+                    style={{ minHeight: '38px', padding: '0 18px', fontSize: '14px' }}
+                  >
+                    Download PDF
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setResumeOpen(false)}
+                  className="btn b3"
+                  style={{ minHeight: '38px', padding: '0 18px', fontSize: '14px', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit' }}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+            {resume.activeUrl ? (
+              <iframe
+                src={resume.activeUrl}
+                title="Resume PDF Preview"
+                style={{ width: '100%', flex: 1, border: 0 }}
+              />
+            ) : (
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '32px', textAlign: 'center', gap: '10px' }}>
+                <div style={{ fontFamily: "'Instrument Serif',serif", fontSize: '34px' }}>
+                  No Active Resume PDF Uploaded
+                </div>
+                <p style={{ color: '#6A565A', maxWidth: '400px' }}>
+                  Upload and activate a resume PDF in the Admin Panel (`/admin` → Resume) to preview it here.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

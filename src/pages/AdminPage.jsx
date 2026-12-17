@@ -3,20 +3,22 @@ import { Link } from 'react-router-dom';
 import '../styles/admin.css';
 import AdminLayout from '../components/admin/AdminLayout';
 import DashboardTab from '../components/admin/DashboardTab';
-import TimelineTab from '../components/admin/TimelineTab';
 import ProjectsTab from '../components/admin/ProjectsTab';
 import ResumeTab from '../components/admin/ResumeTab';
 import ExperienceTab from '../components/admin/ExperienceTab';
 import EducationTab from '../components/admin/EducationTab';
 import SkillsTab from '../components/admin/SkillsTab';
+import CertificationsTab from '../components/admin/CertificationsTab';
 import MediaTab from '../components/admin/MediaTab';
 import PagesSeoTab from '../components/admin/PagesSeoTab';
+import ContactedTab from '../components/admin/ContactedTab';
 import SettingsTab from '../components/admin/SettingsTab';
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [portfolio, setPortfolio] = useState(null);
   const [storageMode, setStorageMode] = useState('json');
+  const [unreadCount, setUnreadCount] = useState(0);
   const [toast, setToast] = useState('');
 
   const [authStatus, setAuthStatus] = useState('checking'); // 'checking' | 'unauthenticated' | 'authenticated'
@@ -27,6 +29,17 @@ export default function AdminPage() {
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(''), 2800);
+  };
+
+  const refreshUnreadCount = () => {
+    fetch('/api/admin/contacted', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.messages)) {
+          setUnreadCount(data.messages.filter((m) => !m.read).length);
+        }
+      })
+      .catch(() => {});
   };
 
   const loadAdminData = () => {
@@ -41,7 +54,14 @@ export default function AdminPage() {
       .catch(() => {
         showToast('Could not connect to backend server on port 5000');
       });
+    refreshUnreadCount();
   };
+
+  useEffect(() => {
+    if (authStatus !== 'authenticated') return undefined;
+    const timer = setInterval(refreshUnreadCount, 30000);
+    return () => clearInterval(timer);
+  }, [authStatus]);
 
   useEffect(() => {
     fetch('/api/admin/session', { credentials: 'include' })
@@ -276,19 +296,11 @@ export default function AdminPage() {
         onSelectTab={setActiveTab}
         storageMode={storageMode}
         monogram={portfolio.settings?.monogram || 'S. M.'}
+        unreadCount={unreadCount}
         onLogout={handleLogout}
       >
         {activeTab === 'dashboard' && (
           <DashboardTab portfolio={portfolio} onNavigate={setActiveTab} />
-        )}
-        {activeTab === 'timeline' && (
-          <TimelineTab
-            timeline={portfolio.timeline}
-            onSaveTimeline={(timeline, action, target) =>
-              persistPortfolio({ ...portfolio, timeline }, action, target)
-            }
-            onUploadFile={handleUploadFile}
-          />
         )}
         {activeTab === 'experience' && (
           <ExperienceTab
@@ -313,6 +325,7 @@ export default function AdminPage() {
             onSaveEducation={(education, action, target) =>
               persistPortfolio({ ...portfolio, education }, action, target)
             }
+            onUploadFile={handleUploadFile}
           />
         )}
         {activeTab === 'skills' && (
@@ -321,6 +334,15 @@ export default function AdminPage() {
             onSaveSkills={(skills, action, target) =>
               persistPortfolio({ ...portfolio, skills }, action, target)
             }
+          />
+        )}
+        {activeTab === 'certifications' && (
+          <CertificationsTab
+            certifications={portfolio.certifications || []}
+            onSaveCertifications={(certifications, action, target) =>
+              persistPortfolio({ ...portfolio, certifications }, action, target)
+            }
+            onUploadFile={handleUploadFile}
           />
         )}
         {activeTab === 'resume' && (
@@ -348,6 +370,12 @@ export default function AdminPage() {
             onSaveSeo={(seo, action, target) =>
               persistPortfolio({ ...portfolio, seo }, action, target)
             }
+          />
+        )}
+        {activeTab === 'contacted' && (
+          <ContactedTab
+            onUnauthorized={() => setAuthStatus('unauthenticated')}
+            onUnreadCountChange={setUnreadCount}
           />
         )}
         {activeTab === 'settings' && (

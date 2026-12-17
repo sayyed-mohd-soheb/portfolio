@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 function ProjectCard({ project, thumbnailHeight }) {
   return (
     <div className="card">
@@ -75,9 +77,9 @@ export default function Projects({ projects = [] }) {
           <div className="m">Selected work</div>
           <h2>Projects</h2>
         </div>
-        <a href="#projects" className="c" style={{ fontWeight: 600 }}>
+        <Link to="/projects" className="c" style={{ fontWeight: 600 }}>
           All projects →
-        </a>
+        </Link>
       </div>
 
       {featured && (

@@ -35,6 +35,12 @@ export default function ExperienceTab({ experience, onSaveExperience }) {
   const [selectedId, setSelectedId] = useState(initialRoles[0]?.id || null);
 
   const selectedRole = roles.find((r) => r.id === selectedId) || roles[0] || null;
+  const [skillsInput, setSkillsInput] = useState((selectedRole?.skills || []).join(', '));
+
+  const selectRole = (role) => {
+    setSelectedId(role.id);
+    setSkillsInput((role.skills || []).join(', '));
+  };
 
   const updateRole = (id, field, value) => {
     setRoles(
@@ -64,6 +70,7 @@ export default function ExperienceTab({ experience, onSaveExperience }) {
     const nextRoles = [newRole, ...roles];
     setRoles(nextRoles);
     setSelectedId(newRole.id);
+    setSkillsInput('');
   };
 
   const handleMoveRole = (idx, direction) => {
@@ -79,7 +86,9 @@ export default function ExperienceTab({ experience, onSaveExperience }) {
     const next = roles.filter((r) => r.id !== role.id);
     setRoles(next);
     if (selectedId === role.id) {
-      setSelectedId(next[0]?.id || null);
+      const nextSelected = next[0] || null;
+      setSelectedId(nextSelected?.id || null);
+      setSkillsInput((nextSelected?.skills || []).join(', '));
     }
   };
 
@@ -170,7 +179,7 @@ export default function ExperienceTab({ experience, onSaveExperience }) {
               key={role.id}
               className={`row ${selectedRole?.id === role.id ? 'row-selected' : ''}`}
               style={{ cursor: 'pointer' }}
-              onClick={() => setSelectedId(role.id)}
+              onClick={() => selectRole(role)}
             >
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ font: "400 22px/1.15 'Instrument Serif',serif" }}>
@@ -289,20 +298,24 @@ export default function ExperienceTab({ experience, onSaveExperience }) {
               />
             </div>
             <div>
-              <div className="lb">Skills (comma separated)</div>
-              <input
+              <div className="lb">Skills (comma separated — unlimited)</div>
+              <textarea
                 className="in"
-                value={(selectedRole.skills || []).join(', ')}
-                onChange={(e) =>
+                rows={3}
+                placeholder="e.g. Manual Testing, Playwright, Python, SQL, API Testing, ..."
+                value={skillsInput}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setSkillsInput(raw);
                   updateRole(
                     selectedRole.id,
                     'skills',
-                    e.target.value
+                    raw
                       .split(',')
                       .map((s) => s.trim())
                       .filter(Boolean)
-                  )
-                }
+                  );
+                }}
               />
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '4px' }}>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import ThemedSelect from './ThemedSelect';
 
 const STATUS_MAP = {
@@ -7,8 +7,10 @@ const STATUS_MAP = {
   Planned: 'p',
 };
 
-export default function EducationTab({ education, onSaveEducation }) {
+export default function EducationTab({ education, onSaveEducation, onUploadFile }) {
   const [form, setForm] = useState({ ...education });
+  const [uploadingIdx, setUploadingIdx] = useState(null);
+  const fileInputRefs = useRef({});
 
   const handleEntryChange = (idx, field, value) => {
     const next = form.entries.map((entry, i) => {
@@ -22,17 +24,32 @@ export default function EducationTab({ education, onSaveEducation }) {
     setForm({ ...form, entries: next });
   };
 
+  const handleLogoUpload = async (idx, e) => {
+    const file = e.target.files?.[0];
+    if (!file || !onUploadFile) return;
+    setUploadingIdx(idx);
+    try {
+      const uploaded = await onUploadFile(file);
+      if (uploaded?.url) {
+        handleEntryChange(idx, 'logoUrl', uploaded.url);
+      }
+    } finally {
+      setUploadingIdx(null);
+    }
+  };
+
   const handleAddEntry = () => {
     const newEntry = {
       id: `edu-${Date.now()}`,
       degree: 'New Education Stage',
       institution: '[School / College / University]',
-      dates: '[Dates]',
+      dates: '[Year]',
       statusClass: 'c',
       statusLabel: 'Completed',
+      summary: '',
       logoUrl: '',
     };
-    setForm({ ...form, entries: [...form.entries, newEntry] });
+    setForm({ ...form, entries: [newEntry, ...form.entries] });
   };
 
   const handleMoveEntry = (idx, direction) => {
@@ -93,7 +110,7 @@ export default function EducationTab({ education, onSaveEducation }) {
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span className="mo" style={{ color: '#7A1530' }}>
-                  Stage {String(idx + 1).padStart(2, '0')}
+                  Stage {String(form.entries.length - idx).padStart(2, '0')}
                 </span>
                 <div style={{ display: 'flex', gap: '6px' }}>
                   <button
@@ -150,7 +167,7 @@ export default function EducationTab({ education, onSaveEducation }) {
                   />
                 </div>
                 <div style={{ width: '140px' }}>
-                  <div className="lb">Dates</div>
+                  <div className="lb">Year / Dates</div>
                   <input
                     className="in"
                     value={entry.dates}
@@ -158,8 +175,17 @@ export default function EducationTab({ education, onSaveEducation }) {
                   />
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <div style={{ width: '50%' }}>
+              <div>
+                <div className="lb">Description</div>
+                <textarea
+                  className="in"
+                  placeholder="Short description of coursework, specialization, or achievements..."
+                  value={entry.summary || ''}
+                  onChange={(e) => handleEntryChange(idx, 'summary', e.target.value)}
+                />
+              </div>
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-end' }}>
+                <div style={{ width: '48%' }}>
                   <div className="lb">Status</div>
                   <ThemedSelect
                     ariaLabel="Education status"
@@ -168,14 +194,57 @@ export default function EducationTab({ education, onSaveEducation }) {
                     onChange={(val) => handleEntryChange(idx, 'statusLabel', val)}
                   />
                 </div>
-                <div style={{ width: '50%' }}>
-                  <div className="lb">Logo URL (optional)</div>
-                  <input
-                    className="in"
-                    placeholder="https://..."
-                    value={entry.logoUrl || ''}
-                    onChange={(e) => handleEntryChange(idx, 'logoUrl', e.target.value)}
-                  />
+                <div style={{ width: '52%' }}>
+                  <div className="lb">Institution Logo</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {entry.logoUrl ? (
+                      <img
+                        src={entry.logoUrl}
+                        alt={`${entry.institution} logo`}
+                        style={{
+                          width: '40px',
+                          height: '40px',
+                          borderRadius: '8px',
+                          objectFit: 'cover',
+                          border: '1px solid #DCD1BE',
+                          flex: 'none',
+                        }}
+                      />
+                    ) : (
+                      <span
+                        className="sw"
+                        style={{ width: '40px', height: '40px', borderRadius: '8px' }}
+                      />
+                    )}
+                    <input
+                      ref={(el) => {
+                        fileInputRefs.current[entry.id] = el;
+                      }}
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={(e) => handleLogoUpload(idx, e)}
+                    />
+                    <button
+                      type="button"
+                      className="bt"
+                      style={{ height: '38px', padding: '0 12px' }}
+                      onClick={() => fileInputRefs.current[entry.id]?.click()}
+                      disabled={uploadingIdx === idx}
+                    >
+                      {uploadingIdx === idx ? 'Uploading...' : 'Upload Logo'}
+                    </button>
+                    {entry.logoUrl && (
+                      <button
+                        type="button"
+                        className="bt bd"
+                        style={{ height: '38px', padding: '0 8px' }}
+                        onClick={() => handleEntryChange(idx, 'logoUrl', '')}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

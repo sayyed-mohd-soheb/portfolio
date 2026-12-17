@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { defaultPortfolio } from '../../server/defaultPortfolio';
 import Hero from '../components/Hero';
 import Ticker from '../components/Ticker';
@@ -6,11 +7,13 @@ import Journey from '../components/Journey';
 import Projects from '../components/Projects';
 import Skills from '../components/Skills';
 import Experience from '../components/Experience';
+import Certifications from '../components/Certifications';
 import Contact from '../components/Contact';
 import Footer from '../components/Footer';
 
 export default function PortfolioPage() {
   const [portfolio, setPortfolio] = useState(defaultPortfolio);
+  const location = useLocation();
 
   useEffect(() => {
     fetch('/api/portfolio')
@@ -28,6 +31,21 @@ export default function PortfolioPage() {
       });
   }, []);
 
+  useEffect(() => {
+    const targetId =
+      location.state?.scrollTo ||
+      (location.hash ? location.hash.replace('#', '') : '');
+    if (!targetId) return undefined;
+
+    const timer = setTimeout(() => {
+      document
+        .getElementById(targetId)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+
+    return () => clearTimeout(timer);
+  }, [location.state, location.hash, portfolio]);
+
   return (
     <div className="r">
       <a className="skip" href="#main">
@@ -41,13 +59,14 @@ export default function PortfolioPage() {
       />
       <main id="main">
         <Ticker items={portfolio.ticker} />
-        <Journey timeline={portfolio.timeline} />
-        <Projects projects={portfolio.projects} />
-        <Skills skills={portfolio.skills} />
         <Experience
           experience={portfolio.experience}
           educationEntries={portfolio.education?.entries}
         />
+        <Certifications certifications={portfolio.certifications} />
+        <Skills skills={portfolio.skills} />
+        <Projects projects={portfolio.projects} />
+        <Journey timeline={portfolio.timeline} />
         <Contact seo={portfolio.seo} settings={portfolio.settings} />
       </main>
       <Footer settings={portfolio.settings} />
