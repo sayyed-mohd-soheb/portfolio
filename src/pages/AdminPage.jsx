@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../styles/admin.css';
 import AdminLayout from '../components/admin/AdminLayout';
+import { ConfirmProvider } from '../components/admin/ConfirmContext';
 import DashboardTab from '../components/admin/DashboardTab';
 import ProjectsTab from '../components/admin/ProjectsTab';
 import ResumeTab from '../components/admin/ResumeTab';
@@ -13,9 +14,12 @@ import MediaTab from '../components/admin/MediaTab';
 import PagesSeoTab from '../components/admin/PagesSeoTab';
 import ContactedTab from '../components/admin/ContactedTab';
 import SettingsTab from '../components/admin/SettingsTab';
+import StudioUpcomingTab from '../components/admin/StudioUpcomingTab';
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [sidebarMode, setSidebarMode] = useState('portfolio');
+  const [studioTab, setStudioTab] = useState('youtube');
   const [portfolio, setPortfolio] = useState(null);
   const [storageMode, setStorageMode] = useState('json');
   const [unreadCount, setUnreadCount] = useState(0);
@@ -290,15 +294,26 @@ export default function AdminPage() {
   }
 
   return (
-    <>
+    <ConfirmProvider>
       <AdminLayout
         activeTab={activeTab}
         onSelectTab={setActiveTab}
+        sidebarMode={sidebarMode}
+        onChangeSidebarMode={setSidebarMode}
+        studioTab={studioTab}
+        onSelectStudioTab={setStudioTab}
         storageMode={storageMode}
         monogram={portfolio.settings?.monogram || 'S. M.'}
         unreadCount={unreadCount}
         onLogout={handleLogout}
       >
+        {sidebarMode === 'studio' ? (
+          <StudioUpcomingTab
+            tabId={studioTab}
+            onBackToPortfolio={() => setSidebarMode('portfolio')}
+          />
+        ) : (
+          <>
         {activeTab === 'dashboard' && (
           <DashboardTab portfolio={portfolio} onNavigate={setActiveTab} />
         )}
@@ -381,15 +396,22 @@ export default function AdminPage() {
         {activeTab === 'settings' && (
           <SettingsTab
             settings={portfolio.settings}
+            portfolio={portfolio}
+            storageMode={storageMode}
             onSaveSettings={(settings, action, target) =>
               persistPortfolio({ ...portfolio, settings }, action, target)
+            }
+            onRestorePortfolio={(restored) =>
+              persistPortfolio(restored, 'Restored', 'Full JSON backup')
             }
             onResetAll={handleResetAll}
           />
         )}
+          </>
+        )}
       </AdminLayout>
 
       {toast && <div className="ad-toast">{toast}</div>}
-    </>
+    </ConfirmProvider>
   );
 }

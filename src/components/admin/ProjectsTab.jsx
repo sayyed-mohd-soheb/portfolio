@@ -1,7 +1,9 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useConfirm } from './ConfirmContext';
 import ThemedSelect from './ThemedSelect';
 
-const CATEGORIES = ['All', 'Data Science', 'Engineering', 'QA', 'Web'];
+const DEFAULT_CATEGORIES = ['Data Science', 'Engineering', 'QA', 'Web'];
+const ADD_CATEGORY_OPTION = '+ Add category';
 const STATUS_MAP = {
   Completed: 'c',
   'In progress': 'i',
@@ -9,12 +11,23 @@ const STATUS_MAP = {
 };
 
 export default function ProjectsTab({ projects, onSaveProjects, onUploadFile }) {
+  const confirm = useConfirm();
   const [filter, setFilter] = useState('All');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState(projects[0]?.id || null);
   const [draft, setDraft] = useState(projects[0] || null);
+  const [customCategories, setCustomCategories] = useState([]);
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef(null);
+
+  const categoryOptions = useMemo(() => {
+    const fromProjects = (projects || []).map((p) => p.category).filter(Boolean);
+    return Array.from(new Set([...DEFAULT_CATEGORIES, ...fromProjects, ...customCategories]));
+  }, [projects, customCategories]);
+
+  const filterCategories = useMemo(() => ['All', ...categoryOptions], [categoryOptions]);
 
   const visible = projects.filter((p) => {
     const matchCat = filter === 'All' || p.category === filter;
@@ -89,9 +102,13 @@ export default function ProjectsTab({ projects, onSaveProjects, onUploadFile }) 
     setDraft(updated);
   };
 
-  const handleDeleteById = (targetProj) => {
+  const handleDeleteById = async (targetProj) => {
     if (!targetProj) return;
-    if (!window.confirm(`Delete project "${targetProj.title}"?`)) return;
+    const ok = await confirm({
+      title: 'Delete Project',
+      message: `Delete project "${targetProj.title}"?`,
+    });
+    if (!ok) return;
     const next = projects.filter((p) => p.id !== targetProj.id);
     onSaveProjects(next, 'Deleted', targetProj.title);
     if (selectedId === targetProj.id) {
@@ -123,7 +140,7 @@ export default function ProjectsTab({ projects, onSaveProjects, onUploadFile }) 
       </div>
 
       <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-        {CATEGORIES.map((cat) => (
+        {filterCategories.map((cat) => (
           <button
             key={cat}
             type="button"
@@ -246,9 +263,70 @@ export default function ProjectsTab({ projects, onSaveProjects, onUploadFile }) 
                 <ThemedSelect
                   ariaLabel="Project category"
                   value={draft.category}
-                  options={['Data Science', 'Engineering', 'QA', 'Web']}
-                  onChange={(val) => setDraft({ ...draft, category: val })}
+                  options={[...categoryOptions, ADD_CATEGORY_OPTION]}
+                  onChange={(val) => {
+                    if (val === ADD_CATEGORY_OPTION) {
+                      setAddingCategory(true);
+                      setNewCategoryName('');
+                    } else {
+                      setAddingCategory(false);
+                      setDraft({ ...draft, category: val });
+                    }
+                  }}
                 />
+                {addingCategory && (
+                  <div style={{ display: 'flex', gap: '6px', marginTop: '8px' }}>
+                    <input
+                      className="in"
+                      style={{ height: '34px', fontSize: '13px' }}
+                      placeholder="New category name"
+                      value={newCategoryName}
+                      onChange={(e) => setNewCategoryName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const trimmed = newCategoryName.trim();
+                          if (trimmed) {
+                            setCustomCategories((prev) =>
+                              prev.includes(trimmed) ? prev : [...prev, trimmed]
+                            );
+                            setDraft({ ...draft, category: trimmed });
+                            setAddingCategory(false);
+                            setNewCategoryName('');
+                          }
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="bt bp"
+                      style={{ height: '34px', padding: '0 10px', fontSize: '12px' }}
+                      onClick={() => {
+                        const trimmed = newCategoryName.trim();
+                        if (!trimmed) return;
+                        setCustomCategories((prev) =>
+                          prev.includes(trimmed) ? prev : [...prev, trimmed]
+                        );
+                        setDraft({ ...draft, category: trimmed });
+                        setAddingCategory(false);
+                        setNewCategoryName('');
+                      }}
+                    >
+                      Add
+                    </button>
+                    <button
+                      type="button"
+                      className="bt"
+                      style={{ height: '34px', padding: '0 10px', fontSize: '12px' }}
+                      onClick={() => {
+                        setAddingCategory(false);
+                        setNewCategoryName('');
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
               </div>
               <div style={{ width: '50%' }}>
                 <div className="lb">Status</div>

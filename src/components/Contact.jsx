@@ -46,8 +46,36 @@ export default function Contact({ seo, settings }) {
             gap: '24px',
           }}
         >
-          <div className="m" style={{ color: '#F4B6A6' }}>
-            Final scene
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <div className="m" style={{ color: '#F4B6A6' }}>
+              Final scene
+            </div>
+            {settings.showAvailabilityBadge && settings.availabilityStatus && (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '7px',
+                  padding: '4px 12px',
+                  borderRadius: '999px',
+                  border: '1px solid rgba(244, 182, 166, 0.38)',
+                  background: 'rgba(244, 182, 166, 0.12)',
+                  color: '#F5EEE2',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                }}
+              >
+                <span
+                  style={{
+                    width: '7px',
+                    height: '7px',
+                    borderRadius: '50%',
+                    background: '#6EE7B7',
+                  }}
+                />
+                {settings.availabilityStatus}
+              </span>
+            )}
           </div>
           <h2
             style={{
@@ -113,9 +141,27 @@ export default function Contact({ seo, settings }) {
               </svg>
               WhatsApp
             </a>
-            <Link to="/contact" className="btn b2" style={{ gap: '8px' }}>
+            <Link to="/contact" className="btn b2" style={{ gap: '10px' }}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
               Contact
             </Link>
+            {settings.freelanceMode && settings.bookingUrl && (
+              <a
+                href={settings.bookingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn b2"
+                style={{ gap: '10px' }}
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+                Book a Call
+              </a>
+            )}
           </div>
         </div>
 

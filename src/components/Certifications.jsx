@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export default function Certifications({ certifications = [] }) {
   const published = certifications.filter((c) => c.published !== false);
   if (published.length === 0) return null;
@@ -7,21 +9,34 @@ export default function Certifications({ certifications = [] }) {
   return (
     <div id="certifications" className="s" style={{ paddingTop: 0, paddingBottom: '56px' }}>
       <div
+        className="sh"
         style={{
-          textAlign: 'center',
-          marginBottom: '32px',
           display: 'flex',
-          flexDirection: 'column',
-          gap: '10px',
-          alignItems: 'center',
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          marginBottom: '32px',
+          gap: '16px',
         }}
       >
-        <div className="m" style={{ color: '#7A1530' }}>
-          Verified Credentials
+        <div>
+          <div className="m" style={{ color: '#7A1530' }}>
+            Verified Credentials
+          </div>
+          <h2 style={{ marginTop: '6px' }}>
+            Certifications
+          </h2>
         </div>
-        <h2>
-          Certifications
-        </h2>
+        <Link
+          to="/certifications"
+          style={{
+            fontWeight: 600,
+            color: '#7A1530',
+            borderBottom: '1px solid #7A1530',
+            paddingBottom: '2px',
+          }}
+        >
+          View more →
+        </Link>
       </div>
 
       <div className="cert-marquee">

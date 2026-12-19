@@ -235,7 +235,7 @@ const VALID_CHANNELS = new Set([
   'phone',
 ]);
 
-app.post('/api/analytics/click', async (req, res) => {
+const handleTrackClick = async (req, res) => {
   try {
     const channel = String(req.body?.channel || '').toLowerCase();
     if (!VALID_CHANNELS.has(channel)) {
@@ -261,7 +261,10 @@ app.post('/api/analytics/click', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+};
+
+app.post('/api/analytics/click', handleTrackClick);
+app.post('/api/contact/click', handleTrackClick);
 
 app.post('/api/contact', async (req, res) => {
   try {

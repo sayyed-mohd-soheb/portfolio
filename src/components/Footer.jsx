@@ -51,6 +51,11 @@ export default function Footer({ settings }) {
           <p style={{ maxWidth: '380px', color: '#4A383C', lineHeight: 1.6 }}>
             {settings.tagline}
           </p>
+          {settings.location && (
+            <div className="m" style={{ color: '#6A565A', fontSize: '11px' }}>
+              {settings.location}
+            </div>
+          )}
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

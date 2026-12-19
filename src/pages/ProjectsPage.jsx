@@ -4,7 +4,7 @@ import { defaultPortfolio } from '../../server/defaultPortfolio';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
-const CATEGORIES = ['All', 'Data Science', 'Engineering', 'QA', 'Web'];
+const DEFAULT_CATEGORIES = ['Data Science', 'Engineering', 'QA', 'Web'];
 
 export default function ProjectsPage() {
   const [portfolio, setPortfolio] = useState(defaultPortfolio);
@@ -21,6 +21,15 @@ export default function ProjectsPage() {
   }, []);
 
   const published = (portfolio.projects || []).filter((p) => p.published !== false);
+  const categories = [
+    'All',
+    ...Array.from(
+      new Set([
+        ...DEFAULT_CATEGORIES,
+        ...published.map((p) => p.category).filter(Boolean),
+      ])
+    ),
+  ];
   const filtered = published.filter(
     (p) => filter === 'All' || p.category === filter
   );
@@ -74,7 +83,7 @@ export default function ProjectsPage() {
 
       <main id="main" className="s" style={{ paddingTop: '56px', paddingBottom: '88px' }}>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '36px' }}>
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <button
               key={cat}
               type="button"

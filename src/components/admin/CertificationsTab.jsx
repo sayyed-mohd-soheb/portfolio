@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
+import { useConfirm } from './ConfirmContext';
 
 export default function CertificationsTab({
   certifications = [],
   onSaveCertifications,
   onUploadFile,
 }) {
+  const confirm = useConfirm();
   const [selectedId, setSelectedId] = useState(certifications[0]?.id || null);
   const [draft, setDraft] = useState(certifications[0] || null);
   const [uploading, setUploading] = useState(false);
@@ -46,8 +48,13 @@ export default function CertificationsTab({
     }
   };
 
-  const handleDelete = (item) => {
-    if (!item || !window.confirm(`Delete certification "${item.name}"?`)) return;
+  const handleDelete = async (item) => {
+    if (!item) return;
+    const ok = await confirm({
+      title: 'Delete Certification',
+      message: `Delete certification "${item.name}"?`,
+    });
+    if (!ok) return;
     const next = certifications.filter((c) => c.id !== item.id);
     onSaveCertifications(next, 'Deleted', item.name);
     if (selectedId === item.id) {

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useConfirm } from './ConfirmContext';
 
 export default function MediaTab({
   media,
@@ -6,6 +7,7 @@ export default function MediaTab({
   onSaveMediaAndSettings,
   onUploadFile,
 }) {
+  const confirm = useConfirm();
   const [uploading, setUploading] = useState(false);
   const portraitInputRef = useRef(null);
   const mediaInputRef = useRef(null);
@@ -68,13 +70,22 @@ export default function MediaTab({
     onSaveMediaAndSettings(media, { ...settings, portraitUrl: url }, 'Updated', 'Hero portrait');
   };
 
-  const handleRemovePortrait = () => {
-    if (!window.confirm('Remove the active Hero Portrait?')) return;
+  const handleRemovePortrait = async () => {
+    const ok = await confirm({
+      title: 'Remove Hero Portrait',
+      message: 'Remove the active Hero Portrait?',
+      confirmLabel: 'Remove',
+    });
+    if (!ok) return;
     onSaveMediaAndSettings(media, { ...settings, portraitUrl: '' }, 'Removed', 'Hero portrait');
   };
 
   const handleDeleteMedia = async (item) => {
-    if (!window.confirm(`Delete "${item.filename}" permanently?`)) return;
+    const ok = await confirm({
+      title: 'Delete Media File',
+      message: `Delete "${item.filename}" permanently?`,
+    });
+    if (!ok) return;
     const storedName =
       item.storedName || (item.url?.startsWith('/uploads/') ? item.url.replace('/uploads/', '') : '');
     if (storedName) {

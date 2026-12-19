@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useConfirm } from './ConfirmContext';
 import ThemedSelect from './ThemedSelect';
 
 const STATUS_MAP = {
@@ -8,6 +9,7 @@ const STATUS_MAP = {
 };
 
 export default function ExperienceTab({ experience, onSaveExperience }) {
+  const confirm = useConfirm();
   const initialRoles =
     experience.roles && experience.roles.length > 0
       ? experience.roles
@@ -81,8 +83,12 @@ export default function ExperienceTab({ experience, onSaveExperience }) {
     setRoles(next);
   };
 
-  const handleDeleteRole = (role) => {
-    if (!window.confirm(`Delete experience role "${role.title}"?`)) return;
+  const handleDeleteRole = async (role) => {
+    const ok = await confirm({
+      title: 'Delete Experience Role',
+      message: `Delete experience role "${role.title}"?`,
+    });
+    if (!ok) return;
     const next = roles.filter((r) => r.id !== role.id);
     setRoles(next);
     if (selectedId === role.id) {
@@ -108,6 +114,30 @@ export default function ExperienceTab({ experience, onSaveExperience }) {
     );
   };
 
+  const autoSummary = useMemo(() => {
+    const activeRole =
+      roles.find(
+        (r) =>
+          r.statusClass === 'i' ||
+          (r.statusLabel || '').toLowerCase().includes('progress') ||
+          (r.dates || '').toLowerCase().includes('present')
+      ) ||
+      roles.find((r) => r.statusClass === 'c') ||
+      roles[0];
+
+    const datesStr = activeRole?.dates || '';
+    const startMonth = datesStr.split(/[–-]/)[0]?.trim() || '—';
+
+    return {
+      organization: activeRole?.organization || orgForm.organization || '—',
+      role: activeRole?.title || '—',
+      startMonth,
+      statusClass: activeRole?.statusClass || 'c',
+      statusLabel: activeRole?.statusLabel || 'Completed',
+      isCurrent: activeRole?.statusClass === 'i' || (datesStr || '').toLowerCase().includes('present'),
+    };
+  }, [roles, orgForm.organization]);
+
   return (
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px', flexWrap: 'wrap' }}>
@@ -122,7 +152,7 @@ export default function ExperienceTab({ experience, onSaveExperience }) {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M12 5v14M5 12h14" />
             </svg>
-            + Add experience
+            Add experience
           </button>
           <button type="submit" className="bt">
             Save experience
@@ -130,40 +160,44 @@ export default function ExperienceTab({ experience, onSaveExperience }) {
         </div>
       </div>
 
-      {/* Organization Header Settings */}
-      <div className="cd" style={{ padding: '20px', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
+      {/* Auto-Computed Read-Only Experience Summary */}
+      <div
+        className="cd"
+        style={{
+          padding: '20px 24px',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+          gap: '16px',
+          alignItems: 'center',
+          background: '#FBF8F2',
+        }}
+      >
         <div>
-          <div className="lb">Organization</div>
-          <input
-            className="in"
-            value={orgForm.organization}
-            onChange={(e) => setOrgForm({ ...orgForm, organization: e.target.value })}
-          />
+          <span className="mo">{autoSummary.isCurrent ? 'Current Company' : 'Last Completed Company'}</span>
+          <div style={{ fontWeight: 700, fontSize: '16px', color: '#1A0D10', marginTop: '4px' }}>
+            {autoSummary.organization}
+          </div>
         </div>
         <div>
-          <div className="lb">Total Duration</div>
-          <input
-            className="in"
-            value={orgForm.totalDuration}
-            onChange={(e) => setOrgForm({ ...orgForm, totalDuration: e.target.value })}
-          />
+          <span className="mo">{autoSummary.isCurrent ? 'Current Role' : 'Latest Role'}</span>
+          <div style={{ font: "400 22px/1.15 'Instrument Serif',serif", color: '#1A0D10', marginTop: '4px' }}>
+            {autoSummary.role}
+          </div>
         </div>
         <div>
-          <div className="lb">Location</div>
-          <input
-            className="in"
-            value={orgForm.location}
-            onChange={(e) => setOrgForm({ ...orgForm, location: e.target.value })}
-          />
+          <span className="mo">Start Month</span>
+          <div style={{ fontWeight: 600, fontSize: '15px', color: '#4A383C', marginTop: '4px' }}>
+            {autoSummary.startMonth}
+          </div>
         </div>
         <div>
-          <div className="lb">Logo URL (optional)</div>
-          <input
-            className="in"
-            placeholder="https://..."
-            value={orgForm.logoUrl}
-            onChange={(e) => setOrgForm({ ...orgForm, logoUrl: e.target.value })}
-          />
+          <span className="mo">Status (Auto-synced)</span>
+          <div style={{ marginTop: '6px' }}>
+            <span className={`st ${autoSummary.statusClass}`}>
+              <i />
+              {autoSummary.statusLabel}
+            </span>
+          </div>
         </div>
       </div>
 

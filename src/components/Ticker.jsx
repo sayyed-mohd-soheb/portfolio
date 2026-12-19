@@ -3,7 +3,7 @@ export default function Ticker({ items = [] }) {
 
   return (
     <div
-      className="hd"
+      className="ticker-bar"
       style={{
         background: '#1A0D10',
         color: '#F5EEE2',
@@ -26,6 +26,7 @@ export default function Ticker({ items = [] }) {
               fontWeight: 500,
               letterSpacing: '0.02em',
               textTransform: 'none',
+              color: '#F7F1E5',
               ...(item.statusClass === 'i'
                 ? {
                     color: '#E5B84B',

@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useConfirm } from './ConfirmContext';
 
 export default function SkillsTab({ skills, onSaveSkills }) {
+  const confirm = useConfirm();
   const [groups, setGroups] = useState(skills);
 
   const updateGroupField = (groupIdx, field, value) => {
@@ -27,8 +29,12 @@ export default function SkillsTab({ skills, onSaveSkills }) {
     setGroups([...groups, newGroup]);
   };
 
-  const removeSkillTable = (groupIdx, heading) => {
-    if (!window.confirm(`Delete skill table "${heading}"?`)) return;
+  const removeSkillTable = async (groupIdx, heading) => {
+    const ok = await confirm({
+      title: 'Delete Skill Table',
+      message: `Delete skill table "${heading}"?`,
+    });
+    if (!ok) return;
     setGroups(groups.filter((_, gi) => gi !== groupIdx));
   };
 

@@ -20,6 +20,7 @@ export default function AboutPage() {
   }, []);
 
   const paragraphs = (portfolio.seo?.heroSubtitle || '').split('\n\n').filter(Boolean);
+  const showUpcoming = portfolio.settings?.modules?.aboutUpcoming !== false;
 
   return (
     <div className="r">
@@ -27,12 +28,16 @@ export default function AboutPage() {
 
       <div style={{ position: 'relative' }}>
         <div
-          aria-hidden="true"
-          style={{
-            filter: 'grayscale(0.75) opacity(0.55)',
-            pointerEvents: 'none',
-            userSelect: 'none',
-          }}
+          aria-hidden={showUpcoming ? 'true' : undefined}
+          style={
+            showUpcoming
+              ? {
+                  filter: 'grayscale(0.75) opacity(0.55)',
+                  pointerEvents: 'none',
+                  userSelect: 'none',
+                }
+              : undefined
+          }
         >
           <div
             className="hd"
@@ -70,6 +75,7 @@ export default function AboutPage() {
           </main>
         </div>
 
+        {showUpcoming && (
         <div
           role="status"
           aria-label="About Me page upcoming"
@@ -116,6 +122,7 @@ export default function AboutPage() {
             </Link>
           </div>
         </div>
+        )}
       </div>
 
       <Footer settings={portfolio.settings} />

@@ -375,7 +375,7 @@ export default function Experience({ experience, educationEntries }) {
         {/* Reverse-Chronological Education Vertical Timeline */}
         <div
           id="education"
-          className="card"
+          className="card edu-card"
           style={{
             padding: '32px',
             borderRadius: '12px',
@@ -385,7 +385,7 @@ export default function Experience({ experience, educationEntries }) {
             scrollMarginTop: '104px',
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="edu-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
             <div>
               <div className="m" style={{ color: '#7A1530' }}>
                 Education Timeline
@@ -399,6 +399,7 @@ export default function Experience({ experience, educationEntries }) {
 
           <div
             ref={eduTrackRef}
+            className="edu-track"
             style={{
               position: 'relative',
               marginLeft: '14px',
@@ -455,6 +456,7 @@ export default function Experience({ experience, educationEntries }) {
                   }}
                 />
                 <div
+                  className="edu-entry-row"
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
@@ -466,6 +468,7 @@ export default function Experience({ experience, educationEntries }) {
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', flex: 1, minWidth: 0 }}>
                     {edu.logoUrl && (
                       <img
+                        className="edu-logo"
                         src={edu.logoUrl}
                         alt={`${edu.institution} logo`}
                         style={{
@@ -484,6 +487,7 @@ export default function Experience({ experience, educationEntries }) {
                         {String(educationTimeline.length - idx).padStart(2, '0')} · {edu.stage}
                       </div>
                       <div
+                        className="edu-title"
                         style={{
                           fontFamily: "'Instrument Serif',serif",
                           fontSize: '28px',
@@ -495,13 +499,20 @@ export default function Experience({ experience, educationEntries }) {
                         {edu.institution}
                       </div>
                       {edu.summary && (
-                        <p style={{ color: '#4A383C', fontSize: '15px', marginTop: '8px' }}>
+                        <p className="edu-summary" style={{ color: '#4A383C', fontSize: '15px', marginTop: '8px' }}>
                           {edu.summary}
                         </p>
                       )}
+                      <div className="edu-status-inline">
+                        <span className={`st ${edu.statusClass || 'c'}`}>
+                          <i />
+                          {edu.statusLabel || 'Completed'}
+                        </span>
+                        <span className="m">{edu.dates}</span>
+                      </div>
                     </div>
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
+                  <div className="edu-status-col edu-status-col-desktop" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
                     <span className={`st ${edu.statusClass || 'c'}`}>
                       <i />
                       {edu.statusLabel || 'Completed'}

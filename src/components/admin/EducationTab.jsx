@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useConfirm } from './ConfirmContext';
 import ThemedSelect from './ThemedSelect';
 
 const STATUS_MAP = {
@@ -8,6 +9,7 @@ const STATUS_MAP = {
 };
 
 export default function EducationTab({ education, onSaveEducation, onUploadFile }) {
+  const confirm = useConfirm();
   const [form, setForm] = useState({ ...education });
   const [uploadingIdx, setUploadingIdx] = useState(null);
   const fileInputRefs = useRef({});
@@ -60,8 +62,12 @@ export default function EducationTab({ education, onSaveEducation, onUploadFile 
     setForm({ ...form, entries: next });
   };
 
-  const handleDeleteEntry = (idx, title) => {
-    if (!window.confirm(`Delete education entry "${title}"?`)) return;
+  const handleDeleteEntry = async (idx, title) => {
+    const ok = await confirm({
+      title: 'Delete Education Entry',
+      message: `Delete education entry "${title}"?`,
+    });
+    if (!ok) return;
     setForm({
       ...form,
       entries: form.entries.filter((_, i) => i !== idx),
@@ -70,27 +76,32 @@ export default function EducationTab({ education, onSaveEducation, onUploadFile 
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSaveEducation(form, 'Updated', 'Education & Career goal');
+    onSaveEducation(form, 'Updated', 'Education entries');
   };
 
   return (
     <>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '24px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '24px', flexWrap: 'wrap' }}>
         <div>
           <h1>Education</h1>
           <p style={{ color: '#4A383C', marginTop: '8px' }}>
-            Dynamically add, reorder, and edit your education stages and career goal.
+            Dynamically add, reorder, and edit your education stages.
           </p>
         </div>
-        <button type="button" className="bt bp" onClick={handleAddEntry}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          Add education
-        </button>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          <button type="submit" form="education-form" className="bt bp">
+            Save education
+          </button>
+          <button type="button" className="bt" onClick={handleAddEntry}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Add education
+          </button>
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="ad-grid-2">
+      <form id="education-form" onSubmit={handleSubmit}>
         <div className="cd" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h2>Education Entries ({form.entries.length})</h2>
@@ -249,40 +260,6 @@ export default function EducationTab({ education, onSaveEducation, onUploadFile 
               </div>
             </div>
           ))}
-        </div>
-
-        <div className="cd" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <h2>Where I&apos;m headed</h2>
-          <div>
-            <div className="lb">Career goal title</div>
-            <input
-              className="in"
-              value={form.goalTitle}
-              onChange={(e) => setForm({ ...form, goalTitle: e.target.value })}
-            />
-          </div>
-          <div>
-            <div className="lb">Goal description</div>
-            <textarea
-              className="in"
-              value={form.goalDescription}
-              onChange={(e) => setForm({ ...form, goalDescription: e.target.value })}
-            />
-          </div>
-          <div>
-            <div className="lb">Hero 3D card label</div>
-            <input
-              className="in"
-              value={form.goalStageLabel}
-              onChange={(e) => setForm({ ...form, goalStageLabel: e.target.value })}
-            />
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
-            <button type="submit" className="bt bp">
-              Save education
-            </button>
-          </div>
         </div>
       </form>
     </>

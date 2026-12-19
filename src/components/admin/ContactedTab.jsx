@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useConfirm } from './ConfirmContext';
 
 const CHANNELS = [
   {
@@ -47,6 +48,7 @@ function formatDateTime(iso) {
 }
 
 export default function ContactedTab({ onUnauthorized, onUnreadCountChange }) {
+  const confirm = useConfirm();
   const [clicks, setClicks] = useState({
     email: 0,
     linkedin: 0,
@@ -99,7 +101,6 @@ export default function ContactedTab({ onUnauthorized, onUnreadCountChange }) {
 
   const handleToggleRead = async (msg) => {
     setBusyId(msg.id);
-    setError('');
     try {
       const res = await fetch(`/api/admin/contacted/messages/${encodeURIComponent(msg.id)}`, {
         method: 'PATCH',
@@ -112,18 +113,23 @@ export default function ContactedTab({ onUnauthorized, onUnreadCountChange }) {
         return;
       }
       if (!res.ok) throw new Error('Failed to update message status');
+      const data = await res.json();
       const list = Array.isArray(data.messages) ? data.messages : [];
       setMessages(list);
       onUnreadCountChange?.(list.filter((m) => !m.read).length);
-    } catch (err) {
-      setError(err.message || 'Could not update message.');
+    } catch {
+      // Keep silent without displaying any notification banner on Mark Read/Unread
     } finally {
       setBusyId('');
     }
   };
 
   const handleDelete = async (msg) => {
-    if (!window.confirm(`Delete message from "${msg.name || msg.email}"?`)) return;
+    const ok = await confirm({
+      title: 'Delete Message',
+      message: `Delete message from "${msg.name || msg.email}"?`,
+    });
+    if (!ok) return;
     setBusyId(msg.id);
     setError('');
     try {
@@ -136,6 +142,7 @@ export default function ContactedTab({ onUnauthorized, onUnreadCountChange }) {
         return;
       }
       if (!res.ok) throw new Error('Failed to delete message');
+      const data = await res.json();
       const list = Array.isArray(data.messages) ? data.messages : [];
       setMessages(list);
       onUnreadCountChange?.(list.filter((m) => !m.read).length);
@@ -147,7 +154,97 @@ export default function ContactedTab({ onUnauthorized, onUnreadCountChange }) {
   };
 
   const totalClicks = CHANNELS.reduce((sum, ch) => sum + (Number(clicks[ch.key]) || 0), 0);
-  const unreadCount = messages.filter((m) => !m.read).length;
+  const unreadMessages = messages.filter((m) => !m.read);
+  const readMessages = messages.filter((m) => m.read);
+
+  const renderMessageCard = (msg) => {
+    const isBusy = busyId === msg.id;
+    return (
+      <div
+        key={msg.id}
+        style={{
+          borderRadius: '12px',
+          border: msg.read ? '1px solid #DCD1BE' : '1px solid #C89BA6',
+          background: msg.read ? '#F3EDE2' : '#FDF8F9',
+          padding: '18px',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: '16px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <strong style={{ fontSize: '15px', color: '#1A0D10' }}>
+                {msg.name || 'Anonymous'}
+              </strong>
+              <a
+                href={`mailto:${msg.email}`}
+                style={{ fontSize: '13px', fontWeight: 600, color: '#7A1530' }}
+              >
+                {msg.email}
+              </a>
+              <span
+                style={{
+                  padding: '2px 9px',
+                  borderRadius: '999px',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                  background: msg.read ? '#E4DDD0' : '#7A1530',
+                  color: msg.read ? '#4A383C' : '#fff',
+                }}
+              >
+                {msg.read ? 'Read' : 'Unread'}
+              </span>
+            </div>
+            <div className="mo" style={{ marginTop: '6px' }}>
+              {formatDateTime(msg.createdAt)}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              type="button"
+              className="bt"
+              disabled={isBusy}
+              onClick={() => handleToggleRead(msg)}
+              style={{ height: '34px', padding: '0 12px', fontSize: '12px' }}
+            >
+              {msg.read ? 'Mark Unread' : 'Mark Read'}
+            </button>
+            <button
+              type="button"
+              className="bt bd"
+              disabled={isBusy}
+              onClick={() => handleDelete(msg)}
+              style={{ height: '34px', padding: '0 12px', fontSize: '12px' }}
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <p
+          style={{
+            marginTop: '12px',
+            marginBottom: 0,
+            color: '#2A1A1E',
+            whiteSpace: 'pre-wrap',
+            lineHeight: 1.6,
+          }}
+        >
+          {msg.message}
+        </p>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -288,160 +385,86 @@ export default function ContactedTab({ onUnauthorized, onUnreadCountChange }) {
         </div>
       </div>
 
-      {/* Form Messages Card */}
-      <div className="cd" style={{ padding: '22px' }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-            marginBottom: '18px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <h2>Form Messages</h2>
-            <span
-              style={{
-                padding: '4px 10px',
-                borderRadius: '999px',
-                background: '#F3EDE2',
-                border: '1px solid #DCD1BE',
-                fontSize: '12px',
-                fontWeight: 600,
-                color: '#4A383C',
-              }}
-            >
-              {messages.length} total
-            </span>
-            {unreadCount > 0 && (
-              <span
-                style={{
-                  padding: '4px 10px',
-                  borderRadius: '999px',
-                  background: '#7A1530',
-                  color: '#fff',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                }}
-              >
-                {unreadCount} unread
-              </span>
-            )}
-          </div>
-        </div>
-
-        {loading && messages.length === 0 ? (
-          <p style={{ color: '#6A565A', textAlign: 'center', padding: '28px 0' }}>
-            Loading messages...
-          </p>
-        ) : messages.length === 0 ? (
-          <div
+      {/* Form Messages: Unread & Read Sections */}
+      <div className="cd" style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <h2>Form Messages</h2>
+          <span
             style={{
-              borderRadius: '12px',
-              border: '1px dashed #BBAE97',
+              padding: '4px 10px',
+              borderRadius: '999px',
               background: '#F3EDE2',
-              padding: '36px 20px',
-              textAlign: 'center',
+              border: '1px solid #DCD1BE',
+              fontSize: '12px',
+              fontWeight: 600,
+              color: '#4A383C',
             }}
           >
-            <p style={{ color: '#4A383C', margin: 0 }}>
-              No messages yet. Submissions from the Contact page &ldquo;Drop a note&rdquo; form will appear here.
+            {messages.length} total
+          </span>
+        </div>
+
+        {/* Unread Section */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span className="mo" style={{ color: '#7A1530', fontWeight: 700 }}>
+              Unread ({unreadMessages.length})
+            </span>
+          </div>
+
+          {loading && messages.length === 0 ? (
+            <p style={{ color: '#6A565A', textAlign: 'center', padding: '16px 0', margin: 0 }}>
+              Loading messages...
             </p>
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {messages.map((msg) => {
-              const isBusy = busyId === msg.id;
-              return (
-                <div
-                  key={msg.id}
-                  style={{
-                    borderRadius: '12px',
-                    border: msg.read ? '1px solid #DCD1BE' : '1px solid #C89BA6',
-                    background: msg.read ? '#F3EDE2' : '#FDF8F9',
-                    padding: '18px',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      justifyContent: 'space-between',
-                      gap: '16px',
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                        <strong style={{ fontSize: '15px', color: '#1A0D10' }}>
-                          {msg.name || 'Anonymous'}
-                        </strong>
-                        <a
-                          href={`mailto:${msg.email}`}
-                          style={{ fontSize: '13px', fontWeight: 600, color: '#7A1530' }}
-                        >
-                          {msg.email}
-                        </a>
-                        <span
-                          style={{
-                            padding: '2px 9px',
-                            borderRadius: '999px',
-                            fontSize: '11px',
-                            fontWeight: 700,
-                            textTransform: 'uppercase',
-                            letterSpacing: '0.06em',
-                            background: msg.read ? '#E4DDD0' : '#7A1530',
-                            color: msg.read ? '#4A383C' : '#fff',
-                          }}
-                        >
-                          {msg.read ? 'Read' : 'Unread'}
-                        </span>
-                      </div>
-                      <div className="mo" style={{ marginTop: '6px' }}>
-                        {formatDateTime(msg.createdAt)}
-                      </div>
-                    </div>
+          ) : unreadMessages.length === 0 ? (
+            <div
+              style={{
+                borderRadius: '12px',
+                border: '1px dashed #BBAE97',
+                background: '#F3EDE2',
+                padding: '24px 20px',
+                textAlign: 'center',
+              }}
+            >
+              <p style={{ color: '#4A383C', margin: 0, fontSize: '13px' }}>
+                No unread messages. New submissions from the Contact page &ldquo;Drop a note&rdquo; form will appear here.
+              </p>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {unreadMessages.map(renderMessageCard)}
+            </div>
+          )}
+        </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <button
-                        type="button"
-                        className="bt"
-                        disabled={isBusy}
-                        onClick={() => handleToggleRead(msg)}
-                        style={{ height: '34px', padding: '0 12px', fontSize: '12px' }}
-                      >
-                        {msg.read ? 'Mark Unread' : 'Mark Read'}
-                      </button>
-                      <button
-                        type="button"
-                        className="bt bd"
-                        disabled={isBusy}
-                        onClick={() => handleDelete(msg)}
-                        style={{ height: '34px', padding: '0 12px', fontSize: '12px' }}
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-
-                  <p
-                    style={{
-                      marginTop: '12px',
-                      marginBottom: 0,
-                      color: '#2A1A1E',
-                      whiteSpace: 'pre-wrap',
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    {msg.message}
-                  </p>
-                </div>
-              );
-            })}
+        {/* Read Section */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', borderTop: '1px solid #E4DAC9', paddingTop: '20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span className="mo" style={{ color: '#6A565A', fontWeight: 700 }}>
+              Read ({readMessages.length})
+            </span>
           </div>
-        )}
+
+          {readMessages.length === 0 ? (
+            <div
+              style={{
+                borderRadius: '12px',
+                border: '1px dashed #DCD1BE',
+                background: '#F3EDE2',
+                padding: '24px 20px',
+                textAlign: 'center',
+              }}
+            >
+              <p style={{ color: '#6A565A', margin: 0, fontSize: '13px' }}>
+                No read messages yet.
+              </p>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {readMessages.map(renderMessageCard)}
+            </div>
+          )}
+        </div>
       </div>
     </>
   );

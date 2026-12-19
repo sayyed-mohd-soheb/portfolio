@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
+import { useConfirm } from './ConfirmContext';
 
 export default function ResumeTab({ resume, onSaveResume, onUploadFile }) {
+  const confirm = useConfirm();
   const [lastUpdated, setLastUpdated] = useState(resume.lastUpdated);
   const [newTitle, setNewTitle] = useState('');
   const [publishOnUpload, setPublishOnUpload] = useState(false);
@@ -74,9 +76,13 @@ export default function ResumeTab({ resume, onSaveResume, onUploadFile }) {
     );
   };
 
-  const handleDeleteVersion = (version) => {
+  const handleDeleteVersion = async (version) => {
     const label = version.title || version.filename;
-    if (!window.confirm(`Delete resume "${label}"?`)) return;
+    const ok = await confirm({
+      title: 'Delete Resume Version',
+      message: `Delete resume "${label}"?`,
+    });
+    if (!ok) return;
     const wasActive = version.status === 'published' || version.active;
     const updatedVersions = resume.versions.filter((v) => v.id !== version.id);
     onSaveResume(
@@ -126,8 +132,7 @@ export default function ResumeTab({ resume, onSaveResume, onUploadFile }) {
       </div>
 
       <div className="ad-grid-2">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          <div className="cd" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="cd" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <h2>Upload new PDF</h2>
             <div>
               <div className="lb">Version label (e.g. Data Science Resume)</div>
@@ -198,7 +203,7 @@ export default function ResumeTab({ resume, onSaveResume, onUploadFile }) {
             </div>
           </div>
 
-          <div className="cd">
+        <div className="cd">
             <div style={{ padding: '18px 16px 8px' }}>
               <h2>Resume versions ({resume.versions.length})</h2>
             </div>
@@ -243,39 +248,6 @@ export default function ResumeTab({ resume, onSaveResume, onUploadFile }) {
                 </div>
               );
             })}
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          <div className="cd">
-            <div style={{ padding: '18px 16px 8px' }}>
-              <h2>Web resume sections</h2>
-              <p style={{ color: '#4A383C', marginTop: '6px', fontSize: '13px' }}>
-                The web resume fills itself from your Timeline, Education, Skills and Projects.
-              </p>
-            </div>
-            {[
-              { key: 'summary', label: 'Summary', source: 'Written here' },
-              { key: 'experience', label: 'Experience', source: 'From Timeline' },
-              { key: 'education', label: 'Education', source: 'From Education' },
-              { key: 'skills', label: 'Skills', source: 'From Skills' },
-              { key: 'projects', label: 'Projects', source: 'From Projects' },
-            ].map((sec) => (
-              <div key={sec.key} className="row">
-                <div style={{ flex: 1 }}>
-                  <b>{sec.label}</b>
-                </div>
-                <span className="mo">{sec.source}</span>
-                <button
-                  type="button"
-                  className={`tg ${resume.sections[sec.key] ? '' : 'off'}`}
-                  role="switch"
-                  aria-checked={resume.sections[sec.key]}
-                  onClick={() => handleToggleSection(sec.key)}
-                />
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </>

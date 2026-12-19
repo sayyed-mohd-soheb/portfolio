@@ -158,7 +158,7 @@ export default function Hero({ settings, seo, education, resume }) {
           </button>
         </div>
         <div
-          className="rise"
+          className="rise hero-cta-row"
           style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', animationDelay: '.6s' }}
         >
           <Link to="/projects" className="btn b1">

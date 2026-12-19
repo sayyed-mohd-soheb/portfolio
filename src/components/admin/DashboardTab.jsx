@@ -1,21 +1,27 @@
 export default function DashboardTab({ portfolio, onNavigate }) {
-  const experienceCount = (portfolio.experience || []).length;
-  const experiencePublished = (portfolio.experience || []).filter((e) => e.published !== false).length;
+  const experienceRoles = Array.isArray(portfolio.experience)
+    ? portfolio.experience
+    : portfolio.experience?.roles || [];
+  const experienceCount = experienceRoles.length;
+  const experiencePublished = experienceRoles.filter((e) => e.published !== false).length;
   const experienceDraft = experienceCount - experiencePublished;
 
-  const projectCount = portfolio.projects.length;
-  const projectPublished = portfolio.projects.filter((p) => p.published).length;
+  const projectsList = Array.isArray(portfolio.projects) ? portfolio.projects : [];
+  const projectCount = projectsList.length;
+  const projectPublished = projectsList.filter((p) => p.published).length;
   const projectDraft = projectCount - projectPublished;
 
-  const skillCount = portfolio.skills.reduce((acc, g) => acc + g.items.length, 0);
+  const skillsList = Array.isArray(portfolio.skills) ? portfolio.skills : [];
+  const skillCount = skillsList.reduce((acc, g) => acc + (g.items?.length || 0), 0);
   const resumeVersions = portfolio.resume?.versions || [];
   const resumeCount = resumeVersions.length;
   const resumePublished = resumeVersions.filter(
     (v) => v.status === 'published' || v.active
   ).length;
   const resumeDraft = resumeCount - resumePublished;
-  const missingAltCount = portfolio.projects.filter((p) => !p.thumbnailAlt).length;
-  const missingEndCount = portfolio.timeline.filter((t) => !t.endDate && !t.planned).length;
+  const missingAltCount = projectsList.filter((p) => !p.thumbnailAlt).length;
+  const timelineList = Array.isArray(portfolio.timeline) ? portfolio.timeline : [];
+  const missingEndCount = timelineList.filter((t) => !t.endDate && !t.planned).length;
 
   return (
     <>
@@ -244,20 +250,6 @@ export default function DashboardTab({ portfolio, onNavigate }) {
             Upload portrait / images
           </button>
         </div>
-      </div>
-
-      <div className="cd">
-        <div style={{ padding: '18px 16px 8px' }}>
-          <h2>Recent activity</h2>
-        </div>
-        {portfolio.activity.slice(0, 6).map((act) => (
-          <div key={act.id} className="row">
-            <span style={{ flex: 1 }}>
-              <b>{act.action}</b> {act.target}
-            </span>
-            <span className="mo">{act.time}</span>
-          </div>
-        ))}
       </div>
     </>
   );
